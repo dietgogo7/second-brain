@@ -1,0 +1,401 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>AI 활용과 개발 생산성 포트폴리오</title>
+<meta name="description" content="업무용 에이전트와 크롤러, 자동화 시스템을 만드는 개발자의 포트폴리오">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css">
+<link rel="stylesheet" href="styles.css">
+</head>
+<body>
+<header class="nav container">
+  <a class="nav__name" href="#top">포트폴리오</a>
+  <nav aria-label="주요 메뉴">
+    <a href="#agents">에이전트</a>
+    <a href="#crawler">크롤러</a>
+    <a href="#stack">개발 스펙</a>
+    <a href="#studio">개인 작업</a>
+    <a href="#career">경력</a>
+  </nav>
+</header>
+
+<main id="top">
+  <section class="hero container">
+    <div class="hero__text">
+      <h1>업무용 에이전트와 자동화 시스템을 만듭니다</h1>
+      <p class="lead">현업의 반복 업무를 에이전트와 크롤러로 줄이고, 이를 꾸준히 운영할 개발 체계까지 갖춥니다.</p>
+      <div class="actions">
+        <a class="btn btn--ink" href="#agents">만든 것 보기</a>
+        <a class="btn btn--card" href="#stack">개발 스펙 보기</a>
+      </div>
+    </div>
+    <figure class="hero__shot">
+      <img src="img/studio.webp" width="1440" height="900" alt="스튜디오 첫 화면. 프로젝트 세 개와 사람의 답을 기다리는 일이 목록으로 보인다" fetchpriority="high">
+      <figcaption>개인 프로젝트에서 에이전트에게 일을 맡기는 도구, dietgogo-studio</figcaption>
+    </figure>
+  </section>
+
+  <section class="section container" id="agents">
+    <h2>직원 PC에서 일하는 에이전트 5종을 만들었습니다</h2>
+    <p class="intro">AI는 분석과 초안까지만 맡습니다. 메일 발송과 파일 삭제는 사용자가 직접 합니다.</p>
+    <article class="mail">
+      <div class="mail__text">
+        <div class="tool__top"><h3>메일 비서</h3><span class="state">오픈</span></div>
+        <p>새 메일을 요약하고 중요도와 할 일을 뽑아 답장 초안을 준비합니다. 메일은 암호화해 PC에 보관하고, AI를 쓸 수 없으면 규칙 기반 분석으로 넘어갑니다.</p>
+        <ul class="tags"><li><svg class="icon" aria-hidden="true"><use href="img/icons.svg#csharp"/></svg>.NET 10</li><li><svg class="icon" aria-hidden="true"><use href="img/icons.svg#window"/></svg>WPF</li><li><svg class="icon" aria-hidden="true"><use href="img/icons.svg#panel"/></svg>WebView2</li><li><svg class="icon" aria-hidden="true"><use href="img/icons.svg#lock"/></svg>SQLCipher</li><li><svg class="icon" aria-hidden="true"><use href="img/icons.svg#brain"/></svg>llama-server</li></ul>
+      </div>
+      <ol class="mailflow">
+        <li><span class="tile"><svg class="icon" aria-hidden="true"><use href="img/icons.svg#mail"/></svg></span><b>새 메일</b></li>
+        <li class="mailflow__ai">
+          <b>AI가 준비</b>
+          <ul>
+            <li><svg class="icon" aria-hidden="true"><use href="img/icons.svg#text"/></svg>요약</li>
+            <li><svg class="icon" aria-hidden="true"><use href="img/icons.svg#flag"/></svg>중요도</li>
+            <li><svg class="icon" aria-hidden="true"><use href="img/icons.svg#todo"/></svg>할 일</li>
+            <li><svg class="icon" aria-hidden="true"><use href="img/icons.svg#pen"/></svg>답장 초안</li>
+          </ul>
+        </li>
+        <li><span class="tile tile--ink"><svg class="icon" aria-hidden="true"><use href="img/icons.svg#send"/></svg></span><b>사용자가 수정하고 발송</b></li>
+      </ol>
+    </article>
+    <div class="toolset">
+      <article class="tool">
+        <div class="tool__top"><span class="tile"><svg class="icon" aria-hidden="true"><use href="img/icons.svg#slides"/></svg></span><span class="state">오픈</span></div>
+        <h3>보고서 작성 도구</h3>
+        <p>슬라이드, 인포그래픽, 흐름도를 같은 디자인으로 만듭니다. AI가 쓴 수치는 첨부한 원문과 대조합니다.</p>
+        <ul class="tags"><li><svg class="icon" aria-hidden="true"><use href="img/icons.svg#electron"/></svg>Electron</li><li><svg class="icon" aria-hidden="true"><use href="img/icons.svg#node"/></svg>Node.js</li></ul>
+      </article>
+      <article class="tool">
+        <div class="tool__top"><span class="tile"><svg class="icon" aria-hidden="true"><use href="img/icons.svg#search"/></svg></span><span class="state">오픈</span></div>
+        <h3>파일 검색 도구</h3>
+        <p>파일, 문서 내용, 메일 첨부를 한 창에서 찾습니다. 용량을 차지하는 파일도 골라 줍니다.</p>
+        <ul class="tags"><li><svg class="icon" aria-hidden="true"><use href="img/icons.svg#csharp"/></svg>.NET 10</li><li><svg class="icon" aria-hidden="true"><use href="img/icons.svg#search"/></svg>Everything</li><li><svg class="icon" aria-hidden="true"><use href="img/icons.svg#sqlite"/></svg>SQLite</li></ul>
+      </article>
+      <article class="tool">
+        <div class="tool__top"><span class="tile"><svg class="icon" aria-hidden="true"><use href="img/icons.svg#key"/></svg></span><span class="state">오픈</span></div>
+        <h3>로그인 도우미</h3>
+        <p>업무 사이트와 프로그램의 로그인 칸을 대신 채웁니다. 비밀번호는 Windows 자격 증명 관리자에만 보관합니다.</p>
+        <ul class="tags"><li><svg class="icon" aria-hidden="true"><use href="img/icons.svg#window"/></svg>Chrome 확장</li><li><svg class="icon" aria-hidden="true"><use href="img/icons.svg#typescript"/></svg>TypeScript</li><li><svg class="icon" aria-hidden="true"><use href="img/icons.svg#csharp"/></svg>.NET 10</li></ul>
+      </article>
+      <article class="tool">
+        <div class="tool__top"><span class="tile"><svg class="icon" aria-hidden="true"><use href="img/icons.svg#radar"/></svg></span><span class="state">오픈</span></div>
+        <h3>반복 업무 발견 도구</h3>
+        <p>PC 사용 흐름에서 자동화할 만한 반복 업무를 찾습니다. 키 입력과 문서 내용, 화면은 수집하지 않습니다.</p>
+        <ul class="tags"><li><svg class="icon" aria-hidden="true"><use href="img/icons.svg#csharp"/></svg>.NET 10</li><li><svg class="icon" aria-hidden="true"><use href="img/icons.svg#window"/></svg>WPF</li><li><svg class="icon" aria-hidden="true"><use href="img/icons.svg#sqlite"/></svg>SQLite</li></ul>
+      </article>
+    </div>
+    <article class="hubline"><span class="tile"><svg class="icon" aria-hidden="true"><use href="img/icons.svg#hub"/></svg></span><div><h3>에이전트 허브</h3><p>다섯 에이전트를 한곳에서 설치하고 업데이트합니다. 설치 파일은 해시를 확인한 뒤 실행합니다.</p></div><ul class="tags"><li><svg class="icon" aria-hidden="true"><use href="img/icons.svg#csharp"/></svg>.NET 10</li><li><svg class="icon" aria-hidden="true"><use href="img/icons.svg#window"/></svg>WPF</li><li><svg class="icon" aria-hidden="true"><use href="img/icons.svg#box"/></svg>Inno Setup</li></ul></article>
+  </section>
+
+  <section class="board" id="crawler">
+    <div class="container">
+      <div class="board__head">
+        <div><h2>수집보다 어려운 것은 계속 돌아가게 하는 일입니다</h2><span class="state">운영 중</span></div>
+        <div>
+          <p>외부 사이트의 상품, 이벤트, 뉴스 정보를 모으는 크롤러 플랫폼입니다. 사이트가 바뀌면 조용히 틀린 값이 쌓일 수 있어, 개편을 감지하고 표본을 대조하는 점검을 함께 만들었습니다.</p>
+          <ul class="tags"><li><svg class="icon" aria-hidden="true"><use href="img/icons.svg#node-d"/></svg>Node.js</li><li><svg class="icon" aria-hidden="true"><use href="img/icons.svg#express-d"/></svg>Express</li><li><svg class="icon" aria-hidden="true"><use href="img/icons.svg#docker-d"/></svg>Docker</li></ul>
+        </div>
+      </div>
+      <ol class="pipe">
+      <li>
+        <span class="tile"><svg class="icon" aria-hidden="true"><use href="img/icons.svg#clock"/></svg></span>
+        <h3>예약</h3>
+        <p>정해진 시간에 수집을 시작합니다.</p>
+        <ul class="tags"><li><svg class="icon" aria-hidden="true"><use href="img/icons.svg#n8n-d"/></svg>n8n</li></ul>
+      </li>
+      <li>
+        <span class="tile"><svg class="icon" aria-hidden="true"><use href="img/icons.svg#radar"/></svg></span>
+        <h3>수집</h3>
+        <p>사이트 특성에 따라 브라우저나 HTML 분석을 씁니다.</p>
+        <ul class="tags"><li><svg class="icon" aria-hidden="true"><use href="img/icons.svg#playwright-d"/></svg>Playwright</li><li><svg class="icon" aria-hidden="true"><use href="img/icons.svg#code"/></svg>cheerio</li></ul>
+      </li>
+      <li>
+        <span class="tile"><svg class="icon" aria-hidden="true"><use href="img/icons.svg#brain"/></svg></span>
+        <h3>판정</h3>
+        <p>뉴스 같은 일부 항목은 관련성을 가리고 요약합니다.</p>
+        <ul class="tags"><li><svg class="icon" aria-hidden="true"><use href="img/icons.svg#bot"/></svg>LLM</li></ul>
+      </li>
+      <li>
+        <span class="tile"><svg class="icon" aria-hidden="true"><use href="img/icons.svg#database"/></svg></span>
+        <h3>저장</h3>
+        <p>쌓은 정보를 업무 화면에서 바로 읽습니다.</p>
+        <ul class="tags"><li><svg class="icon" aria-hidden="true"><use href="img/icons.svg#postgresql-d"/></svg>PostgreSQL</li></ul>
+      </li>
+      <li>
+        <span class="tile"><svg class="icon" aria-hidden="true"><use href="img/icons.svg#eye"/></svg></span>
+        <h3>감시</h3>
+        <p>사이트 개편을 감지하고 실제 페이지와 비교합니다.</p>
+        <ul class="tags"><li><svg class="icon" aria-hidden="true"><use href="img/icons.svg#scale"/></svg>표본 대조</li></ul>
+      </li>
+      </ol>
+    </div>
+  </section>
+
+  <section class="section container" id="stack">
+    <h2>기획부터 운영까지 이 기술로 만듭니다</h2>
+    <p class="intro">무엇을 만들 때 썼는지로 묶었습니다.</p>
+    <div class="kits">
+      <article class="kit">
+        <h3>제품과 게임</h3>
+        <p>직접 기획하고 만드는 개인 프로젝트</p>
+        <ul>
+          <li><svg class="icon" aria-hidden="true"><use href="img/icons.svg#react"/></svg><span>React Native</span></li>
+          <li><svg class="icon" aria-hidden="true"><use href="img/icons.svg#expo"/></svg><span>Expo</span></li>
+          <li><svg class="icon" aria-hidden="true"><use href="img/icons.svg#typescript"/></svg><span>TypeScript</span></li>
+          <li><svg class="icon" aria-hidden="true"><use href="img/icons.svg#supabase"/></svg><span>Supabase</span></li>
+          <li><svg class="icon" aria-hidden="true"><use href="img/icons.svg#godot"/></svg><span>Godot</span></li>
+          <li><svg class="icon" aria-hidden="true"><use href="img/icons.svg#blend"/></svg><span>셰이더</span></li>
+          <li><svg class="icon" aria-hidden="true"><use href="img/icons.svg#blender"/></svg><span>Blender</span></li>
+        </ul>
+      </article>
+      <article class="kit">
+        <h3>업무용 데스크톱 도구</h3>
+        <p>직원 PC에서 일하는 에이전트</p>
+        <ul>
+          <li><svg class="icon" aria-hidden="true"><use href="img/icons.svg#csharp"/></svg><span>C#, .NET</span></li>
+          <li><svg class="icon" aria-hidden="true"><use href="img/icons.svg#window"/></svg><span>WPF</span></li>
+          <li><svg class="icon" aria-hidden="true"><use href="img/icons.svg#panel"/></svg><span>WebView2</span></li>
+          <li><svg class="icon" aria-hidden="true"><use href="img/icons.svg#electron"/></svg><span>Electron</span></li>
+          <li><svg class="icon" aria-hidden="true"><use href="img/icons.svg#sqlite"/></svg><span>SQLite</span></li>
+          <li><svg class="icon" aria-hidden="true"><use href="img/icons.svg#box"/></svg><span>Inno Setup</span></li>
+          <li><svg class="icon" aria-hidden="true"><use href="img/icons.svg#brain"/></svg><span>LLM 연동</span></li>
+        </ul>
+      </article>
+      <article class="kit">
+        <h3>수집과 자동화</h3>
+        <p>정기 수집, 지표 집계, 리포트와 이상 감지</p>
+        <ul>
+          <li><svg class="icon" aria-hidden="true"><use href="img/icons.svg#node"/></svg><span>Node.js</span></li>
+          <li><svg class="icon" aria-hidden="true"><use href="img/icons.svg#express"/></svg><span>Express</span></li>
+          <li><svg class="icon" aria-hidden="true"><use href="img/icons.svg#playwright"/></svg><span>Playwright</span></li>
+          <li><svg class="icon" aria-hidden="true"><use href="img/icons.svg#radar"/></svg><span>크롤링</span></li>
+          <li><svg class="icon" aria-hidden="true"><use href="img/icons.svg#n8n"/></svg><span>n8n</span></li>
+          <li><svg class="icon" aria-hidden="true"><use href="img/icons.svg#clock"/></svg><span>Hangfire</span></li>
+          <li><svg class="icon" aria-hidden="true"><use href="img/icons.svg#postgresql"/></svg><span>PostgreSQL</span></li>
+          <li><svg class="icon" aria-hidden="true"><use href="img/icons.svg#docker"/></svg><span>Docker</span></li>
+        </ul>
+      </article>
+      <article class="kit kit--five">
+        <h3>웹과 공개 운영</h3>
+        <p>개인 서버를 도메인과 로그인까지 갖춰 운영</p>
+        <ul>
+          <li><svg class="icon" aria-hidden="true"><use href="img/icons.svg#javascript"/></svg><span>JavaScript</span></li>
+          <li><svg class="icon" aria-hidden="true"><use href="img/icons.svg#html"/></svg><span>HTML, CSS</span></li>
+          <li><svg class="icon" aria-hidden="true"><use href="img/icons.svg#astro"/></svg><span>Astro</span></li>
+          <li><svg class="icon" aria-hidden="true"><use href="img/icons.svg#cloudflare"/></svg><span>Cloudflare</span></li>
+          <li><svg class="icon" aria-hidden="true"><use href="img/icons.svg#google"/></svg><span>구글 로그인</span></li>
+        </ul>
+      </article>
+      <article class="kit kit--five">
+        <h3>AI와 일하는 방식</h3>
+        <p>에이전트에게 일을 맡기고 지식을 연결하는 체계</p>
+        <ul>
+          <li><svg class="icon" aria-hidden="true"><use href="img/icons.svg#claude"/></svg><span>Claude Code</span></li>
+          <li><svg class="icon" aria-hidden="true"><use href="img/icons.svg#codex"/></svg><span>Codex</span></li>
+          <li><svg class="icon" aria-hidden="true"><use href="img/icons.svg#bot"/></svg><span>에이전트 개발</span></li>
+          <li><svg class="icon" aria-hidden="true"><use href="img/icons.svg#mcp"/></svg><span>MCP</span></li>
+          <li><svg class="icon" aria-hidden="true"><use href="img/icons.svg#git"/></svg><span>Git</span></li>
+        </ul>
+      </article>
+      <article class="kit">
+        <h3>점검과 모니터링</h3>
+        <p>배포 전 보안 약점과 비밀값, 운영 중 요청과 SQL 확인</p>
+        <ul>
+          <li><svg class="icon" aria-hidden="true"><use href="img/icons.svg#flask"/></svg><span>자동 테스트</span></li>
+          <li><svg class="icon" aria-hidden="true"><use href="img/icons.svg#shield"/></svg><span>Opengrep</span></li>
+          <li><svg class="icon" aria-hidden="true"><use href="img/icons.svg#key"/></svg><span>Gitleaks</span></li>
+          <li><svg class="icon" aria-hidden="true"><use href="img/icons.svg#opentelemetry"/></svg><span>OpenTelemetry</span></li>
+        </ul>
+      </article>
+      <article class="kit kit--wide">
+        <h3>Before AI</h3>
+        <p>AI 시대 이전, ASP.NET 기반 백엔드와 프론트엔드 개발</p>
+        <div class="fields">
+          <section>
+            <h4>백엔드</h4>
+            <ul>
+              <li><svg class="icon" aria-hidden="true"><use href="img/icons.svg#csharp"/></svg><span>C#, .NET Framework</span></li>
+              <li><svg class="icon" aria-hidden="true"><use href="img/icons.svg#panel"/></svg><span>ASP.NET WebForms</span></li>
+              <li><svg class="icon" aria-hidden="true"><use href="img/icons.svg#layers"/></svg><span>ASP.NET MVC</span></li>
+              <li><svg class="icon" aria-hidden="true"><use href="img/icons.svg#api"/></svg><span>REST API</span></li>
+              <li><svg class="icon" aria-hidden="true"><use href="img/icons.svg#link"/></svg><span>WCF</span></li>
+              <li><svg class="icon" aria-hidden="true"><use href="img/icons.svg#plug"/></svg><span>ASMX 웹서비스</span></li>
+              <li><svg class="icon" aria-hidden="true"><use href="img/icons.svg#live"/></svg><span>SignalR</span></li>
+              <li><svg class="icon" aria-hidden="true"><use href="img/icons.svg#window"/></svg><span>Windows Forms</span></li>
+            </ul>
+          </section>
+          <section>
+            <h4>프론트엔드와 서비스 연동</h4>
+            <ul>
+              <li><svg class="icon" aria-hidden="true"><use href="img/icons.svg#html"/></svg><span>HTML5</span></li>
+              <li><svg class="icon" aria-hidden="true"><use href="img/icons.svg#css"/></svg><span>CSS3</span></li>
+              <li><svg class="icon" aria-hidden="true"><use href="img/icons.svg#javascript"/></svg><span>JavaScript</span></li>
+              <li><svg class="icon" aria-hidden="true"><use href="img/icons.svg#jquery"/></svg><span>jQuery</span></li>
+              <li><svg class="icon" aria-hidden="true"><use href="img/icons.svg#angularjs"/></svg><span>AngularJS</span></li>
+              <li><svg class="icon" aria-hidden="true"><use href="img/icons.svg#devexpress"/></svg><span>DevExpress</span></li>
+              <li><svg class="icon" aria-hidden="true"><use href="img/icons.svg#people"/></svg><span>소셜 로그인</span></li>
+              <li><svg class="icon" aria-hidden="true"><use href="img/icons.svg#mic"/></svg><span>음성검색 STT·NLU</span></li>
+            </ul>
+          </section>
+          <section>
+            <h4>데이터베이스</h4>
+            <ul>
+              <li><svg class="icon" aria-hidden="true"><use href="img/icons.svg#mssql"/></svg><span>MSSQL</span></li>
+              <li><svg class="icon" aria-hidden="true"><use href="img/icons.svg#proc"/></svg><span>Stored Procedure</span></li>
+              <li><svg class="icon" aria-hidden="true"><use href="img/icons.svg#mongodb"/></svg><span>MongoDB</span></li>
+              <li><svg class="icon" aria-hidden="true"><use href="img/icons.svg#zap"/></svg><span>Dapper</span></li>
+              <li><svg class="icon" aria-hidden="true"><use href="img/icons.svg#ef"/></svg><span>Entity Framework</span></li>
+              <li><svg class="icon" aria-hidden="true"><use href="img/icons.svg#database"/></svg><span>ADO.NET</span></li>
+              <li><svg class="icon" aria-hidden="true"><use href="img/icons.svg#map"/></svg><span>iBATIS.NET</span></li>
+              <li><svg class="icon" aria-hidden="true"><use href="img/icons.svg#box"/></svg><span>Enterprise Library</span></li>
+            </ul>
+          </section>
+          <section>
+            <h4>서버와 배포</h4>
+            <ul>
+              <li><svg class="icon" aria-hidden="true"><use href="img/icons.svg#server"/></svg><span>IIS</span></li>
+              <li><svg class="icon" aria-hidden="true"><use href="img/icons.svg#windows"/></svg><span>Windows Server</span></li>
+              <li><svg class="icon" aria-hidden="true"><use href="img/icons.svg#powershell"/></svg><span>PowerShell</span></li>
+              <li><svg class="icon" aria-hidden="true"><use href="img/icons.svg#jenkins"/></svg><span>Jenkins</span></li>
+              <li><svg class="icon" aria-hidden="true"><use href="img/icons.svg#azure"/></svg><span>Microsoft Azure</span></li>
+              <li><svg class="icon" aria-hidden="true"><use href="img/icons.svg#person"/></svg><span>AD 계정 연동</span></li>
+              <li><svg class="icon" aria-hidden="true"><use href="img/icons.svg#akamai"/></svg><span>Akamai CDN</span></li>
+              <li><svg class="icon" aria-hidden="true"><use href="img/icons.svg#globe"/></svg><span>GS네오텍 CDN</span></li>
+            </ul>
+          </section>
+          <section>
+            <h4>성능과 모니터링</h4>
+            <ul>
+              <li><svg class="icon" aria-hidden="true"><use href="img/icons.svg#gauge"/></svg><span>HTTP/2 튜닝</span></li>
+              <li><svg class="icon" aria-hidden="true"><use href="img/icons.svg#image"/></svg><span>이미지 최적화</span></li>
+              <li><svg class="icon" aria-hidden="true"><use href="img/icons.svg#clock"/></svg><span>캐싱 정책</span></li>
+              <li><svg class="icon" aria-hidden="true"><use href="img/icons.svg#kibana"/></svg><span>Kibana</span></li>
+              <li><svg class="icon" aria-hidden="true"><use href="img/icons.svg#pulse"/></svg><span>제니퍼</span></li>
+              <li><svg class="icon" aria-hidden="true"><use href="img/icons.svg#text"/></svg><span>log4net</span></li>
+              <li><svg class="icon" aria-hidden="true"><use href="img/icons.svg#chart"/></svg><span>성능 카운터</span></li>
+              <li><svg class="icon" aria-hidden="true"><use href="img/icons.svg#file"/></svg><span>웹 로그 적재</span></li>
+            </ul>
+          </section>
+          <section>
+            <h4>데이터와 마케팅</h4>
+            <ul>
+              <li><svg class="icon" aria-hidden="true"><use href="img/icons.svg#ga"/></svg><span>GA4</span></li>
+              <li><svg class="icon" aria-hidden="true"><use href="img/icons.svg#gtm"/></svg><span>Tag Manager</span></li>
+              <li><svg class="icon" aria-hidden="true"><use href="img/icons.svg#gsc"/></svg><span>Search Console</span></li>
+              <li><svg class="icon" aria-hidden="true"><use href="img/icons.svg#click"/></svg><span>클릭스트림</span></li>
+              <li><svg class="icon" aria-hidden="true"><use href="img/icons.svg#eye"/></svg><span>와이즈로그</span></li>
+              <li><svg class="icon" aria-hidden="true"><use href="img/icons.svg#flag"/></svg><span>디파이너리</span></li>
+              <li><svg class="icon" aria-hidden="true"><use href="img/icons.svg#send"/></svg><span>Braze</span></li>
+              <li><svg class="icon" aria-hidden="true"><use href="img/icons.svg#phone"/></svg><span>Airbridge</span></li>
+            </ul>
+          </section>
+          <section>
+            <h4>보안</h4>
+            <ul>
+              <li><svg class="icon" aria-hidden="true"><use href="img/icons.svg#shield"/></svg><span>공격 IP 자동 차단</span></li>
+              <li><svg class="icon" aria-hidden="true"><use href="img/icons.svg#lock"/></svg><span>HTTPS 전환</span></li>
+              <li><svg class="icon" aria-hidden="true"><use href="img/icons.svg#search"/></svg><span>모의해킹 대응</span></li>
+              <li><svg class="icon" aria-hidden="true"><use href="img/icons.svg#key"/></svg><span>통합 로그인</span></li>
+            </ul>
+          </section>
+          <section>
+            <h4>업무 시스템</h4>
+            <ul>
+              <li><svg class="icon" aria-hidden="true"><use href="img/icons.svg#panel"/></svg><span>CMS</span></li>
+              <li><svg class="icon" aria-hidden="true"><use href="img/icons.svg#window"/></svg><span>백오피스</span></li>
+              <li><svg class="icon" aria-hidden="true"><use href="img/icons.svg#box"/></svg><span>SCM</span></li>
+              <li><svg class="icon" aria-hidden="true"><use href="img/icons.svg#image"/></svg><span>광고 솔루션</span></li>
+            </ul>
+          </section>
+        </div>
+      </article>
+    </div>
+  </section>
+
+  <section class="band" id="company">
+    <div class="container">
+      <h2>팀이 같은 방식으로 AI를 쓰게 했습니다</h2>
+      <div class="cases">
+        <article>
+          <div class="sketch" role="img" aria-label="규칙과 스킬의 원본 하나가 코딩 도구 세 곳으로 배포되는 그림">
+            <span class="node node--ink"><svg class="icon" aria-hidden="true"><use href="img/icons.svg#layers"/></svg>원본 하나</span><svg class="icon" aria-hidden="true"><use href="img/icons.svg#arrow"/></svg><span class="nodes"><span class="node"><svg class="icon" aria-hidden="true"><use href="img/icons.svg#terminal"/></svg>코딩 도구</span><span class="node"><svg class="icon" aria-hidden="true"><use href="img/icons.svg#terminal"/></svg>코딩 도구</span><span class="node"><svg class="icon" aria-hidden="true"><use href="img/icons.svg#terminal"/></svg>코딩 도구</span></span>
+          </div>
+          <h3>규칙의 원본은 하나</h3>
+          <p>저장소마다 갈라지던 에이전트 규칙과 스킬을 한곳에 모으고, 서로 다른 코딩 도구에 자동으로 배포합니다.</p>
+        </article>
+        <article>
+          <div class="sketch" role="img" aria-label="검토 의견은 낸 쪽이 철회하거나 제3자가 판정해야 끝나는 그림">
+            <span class="node"><svg class="icon" aria-hidden="true"><use href="img/icons.svg#comment"/></svg>검토 의견</span><svg class="icon" aria-hidden="true"><use href="img/icons.svg#arrow"/></svg><span class="nodes"><span class="node"><svg class="icon" aria-hidden="true"><use href="img/icons.svg#undo"/></svg>낸 쪽이 철회</span><span class="node"><svg class="icon" aria-hidden="true"><use href="img/icons.svg#scale"/></svg>제3자가 판정</span></span><svg class="icon" aria-hidden="true"><use href="img/icons.svg#arrow"/></svg><span class="node node--ink"><svg class="icon" aria-hidden="true"><use href="img/icons.svg#check"/></svg>끝</span>
+          </div>
+          <h3>지적한 쪽이 닫는 검토</h3>
+          <p>검토 의견은 낸 쪽이 철회하거나 제3자가 판정해야 끝납니다. 사람은 요구 결정, 승인, 합의 실패만 맡습니다.</p>
+        </article>
+      </div>
+      <h3 class="roles__title">AI와 일을 이렇게 나눕니다</h3>
+      <dl class="roles">
+        <div><dt><span class="tile"><svg class="icon" aria-hidden="true"><use href="img/icons.svg#person"/></svg></span>제가 정합니다</dt><dd>풀 문제, 우선순위, 사람이 판단할 경계, 최종 반영 기준</dd></div>
+        <div><dt><span class="tile"><svg class="icon" aria-hidden="true"><use href="img/icons.svg#bot"/></svg></span>AI에게 맡깁니다</dt><dd>구현, 시안, 문서 정리, 첫 번째 검토</dd></div>
+        <div><dt><span class="tile"><svg class="icon" aria-hidden="true"><use href="img/icons.svg#check"/></svg></span>이렇게 확인합니다</dt><dd>자동 시험, 다른 에이전트의 검수, 실제 화면</dd></div>
+      </dl>
+    </div>
+  </section>
+
+  <section class="section container" id="studio">
+    <div class="split">
+      <div>
+        <h2>개인 프로젝트는 에이전트 팀으로 운영합니다</h2>
+        <p>혼자 여러 제품을 만들면서 병목은 코드 작성이 아니라 확인이 됐습니다. 그래서 작업을 맡기고 반영하는 과정을 하나의 엔진으로 묶고, 구현한 에이전트가 자기 결과를 검수하지 못하게 했습니다.</p>
+        <ul class="tags"><li><svg class="icon" aria-hidden="true"><use href="img/icons.svg#node"/></svg>Node.js</li><li><svg class="icon" aria-hidden="true"><use href="img/icons.svg#astro"/></svg>Astro</li><li><svg class="icon" aria-hidden="true"><use href="img/icons.svg#git"/></svg>Git worktree</li><li><svg class="icon" aria-hidden="true"><use href="img/icons.svg#claude"/></svg>Claude Code</li><li><svg class="icon" aria-hidden="true"><use href="img/icons.svg#codex"/></svg>Codex</li><li><svg class="icon" aria-hidden="true"><use href="img/icons.svg#terminal"/></svg>Antigravity</li></ul>
+      </div>
+      <ol class="steps">
+        <li><span class="tile"><svg class="icon" aria-hidden="true"><use href="img/icons.svg#inbox"/></svg></span><div><h3>접수</h3><p>할 일을 카드로 만들고 담당 에이전트를 정합니다.</p></div></li>
+        <li><span class="tile"><svg class="icon" aria-hidden="true"><use href="img/icons.svg#code"/></svg></span><div><h3>구현</h3><p>카드마다 분리된 작업 폴더에서 진행합니다.</p></div></li>
+        <li><span class="tile"><svg class="icon" aria-hidden="true"><use href="img/icons.svg#flask"/></svg></span><div><h3>자동 점검</h3><p>프로젝트별 검사와 시험을 돌립니다.</p></div></li>
+        <li><span class="tile"><svg class="icon" aria-hidden="true"><use href="img/icons.svg#eye"/></svg></span><div><h3>독립 검수</h3><p>구현하지 않은 에이전트가 결과를 봅니다.</p></div></li>
+        <li><span class="tile"><svg class="icon" aria-hidden="true"><use href="img/icons.svg#merge"/></svg></span><div><h3>반영</h3><p>최신 코드와 합쳐 다시 점검한 뒤 올립니다. 실패하면 그 카드만 돌려보냅니다.</p></div></li>
+      </ol>
+    </div>
+
+    <h2 class="products__title" id="products">같은 체계로 제품을 만들고 있습니다</h2>
+    <article class="game">
+      <div class="scenes">
+        <figure class="scenes__main"><img src="img/cleanup-apartment.webp" width="1280" height="720" loading="lazy" alt="햇빛이 드는 아파트 거실 바닥에 장난감과 발자국, 얼룩이 흩어져 있다"></figure>
+        <figure><img src="img/cleanup-kids.webp" width="1280" height="720" loading="lazy" alt="파티가 끝난 아이 방에 선물 상자와 장난감이 쌓여 있다"></figure>
+        <figure><img src="img/cleanup-pond.webp" width="1280" height="720" loading="lazy" alt="연못 위에 선 경복궁 경회루와 물가에 놓인 뜰채"></figure>
+      </div>
+      <div class="game__text">
+        <div class="tool__top"><h3>CLEANUP</h3><span class="state">개발 중</span></div>
+        <div>
+          <p>어질러진 집을 치우는 3인칭 청소 게임입니다. 화면과 손맛은 자동 시험만으로 판단할 수 없어, 같은 조건의 전후 화면을 검수 근거로 남깁니다.</p>
+          <ul class="tags"><li><svg class="icon" aria-hidden="true"><use href="img/icons.svg#godot"/></svg>Godot 4</li><li><svg class="icon" aria-hidden="true"><use href="img/icons.svg#code"/></svg>GDScript</li></ul>
+        </div>
+      </div>
+    </article>
+    <article class="app">
+      <div class="phones">
+        <img src="img/yomankeum-field.webp" width="480" height="1040" loading="lazy" alt="오늘 화면. 민트초코콘 친구가 꽃밭에 서 있고 5분 시작 단추가 있다">
+        <img src="img/yomankeum-bingsu.webp" width="480" height="1040" loading="lazy" alt="물 마시기 화면. 완성된 팥빙수 친구가 눈을 반짝인다">
+        <img src="img/yomankeum-stats.webp" width="480" height="1040" loading="lazy" alt="월간 통계 화면. 루틴마다 해낸 날이 달력에 칠해져 있다">
+      </div>
+      <div>
+        <h3>요만큼</h3>
+        <p>지금 있는 시간만큼만 하는 루틴 앱입니다. 계획을 놓친 사람이 다시 시작하는 순간을 가장 중요하게 다룹니다.</p>
+        <ul class="tags"><li><svg class="icon" aria-hidden="true"><use href="img/icons.svg#expo"/></svg>Expo</li><li><svg class="icon" aria-hidden="true"><use href="img/icons.svg#react"/></svg>React Native</li><li><svg class="icon" aria-hidden="true"><use href="img/icons.svg#typescript"/></svg>TypeScript</li></ul>
+        <p class="app__state">iOS 첫 출시 준비 중</p>
+      </div>
+    </article>
+  </section>
+
+  <section class="section container career" id="career">
+    <div><h2>경력</h2><p class="years">16년 이상</p></div>
+    <ul>
+      <li><span class="tile"><svg class="icon" aria-hidden="true"><use href="img/icons.svg#bot"/></svg></span><div><h3>업무용 AI와 자동화</h3><p>업무용 에이전트, 크롤러, 코딩 에이전트 활용 체계</p></div></li>
+      <li><span class="tile"><svg class="icon" aria-hidden="true"><use href="img/icons.svg#window"/></svg></span><div><h3>ASP.NET 백엔드와 프론트엔드 개발</h3><p>AI 시대 이전, PC와 모바일 웹 서비스의 개발과 운영</p></div></li>
+      <li><span class="tile"><svg class="icon" aria-hidden="true"><use href="img/icons.svg#layers"/></svg></span><div><h3>웹 시스템과 솔루션 구축</h3><p>웹, 데이터베이스, 서버 구성과 배포</p></div></li>
+    </ul>
+  </section>
+</main>
+</body>
+</html>

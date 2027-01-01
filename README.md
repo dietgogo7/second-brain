@@ -103,6 +103,7 @@ AI와 만들어 본 페이지와 놀이를 만든 날짜별로 모은 화면이�
 | `content/ai.json`, `src/ai.mjs` | AI 활용의 내용과, 고친 내용을 바로 읽는 코드 |
 | `src/lab.mjs` | AI 실험실의 작업물 폴더 읽기 |
 | `src/source.mjs` | 읽은 값을 `data/`에 보관하고 오래되면 뒤에서 새로 읽는다. 개발본부와 결정 문서는 10분, Notion은 1시간 |
+| `portfolio/site/` | 포트폴리오 페이지. 앱이 `/portfolio/`로 보여 주고, 고치면 바로 반영된다 |
 | `public/app.js` | 주소로 화면을 고르고 상단 바와 클릭을 맡는다 |
 | `public/map.js` | 지식 지도. 캔버스에 그리고 확대와 이동을 맡는다 |
 | `public/ui.js`, `public/css/` | 공통 부품과 모양. 규칙은 [docs/ui.md](docs/ui.md) |
@@ -116,7 +117,7 @@ AI와 만들어 본 페이지와 놀이를 만든 날짜별로 모은 화면이�
 
 ## 알아 둘 것
 
-- `data/`와 `mockups/`에는 회사 지식 제목이 들어 있어 git에서 제외한다.
+- `data/`와 `mockups/`에는 회사 지식 제목이 들어 있어 git에서 제외한다. `portfolio/private/`에는 회사 업무를 어디까지 공개할지 검토한 글이 있어 함께 제외한다.
 - `data/youtube.db`의 메모와 `data/devlog.db`의 경험은 이 앱에만 있다. 나머지는 원본에서 다시 읽을 수 있다.
 - 본부의 막힌 작업 카드는 보이지 않는다. 그 값은 운영자 접속 키가 필요한 작업 엔진에만 있다.
 - 결정 단추는 본부를 직접 고치지 않는다. Claude Code나 Codex에 붙여 넣을 지시문을 복사한다.

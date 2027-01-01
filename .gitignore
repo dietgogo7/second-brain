@@ -7,3 +7,5 @@ mockups/
 node_modules/
 # 이 PC에만 두는 설정. 공개하지 않을 저장소의 이름과 위치가 들어간다
 config.local.json
+# 포트폴리오에 무엇을 공개할지 검토한 글. 회사 업무 내용이 들어 있다
+portfolio/private/

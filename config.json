@@ -2,7 +2,7 @@
   "port": 8130,
   "studio": "../../admin/dietgogo-studio",
   "studioUrl": "http://localhost:8088",
-  "portfolio": "../portfolio/site",
+  "portfolio": "portfolio/site",
   "notion": {
     "knowledge": "bf884084-6dc3-4e64-8b43-ff007aa6da09",
     "projects": "222bf6b6-4b63-47ea-87b9-d04c5debf2d4"

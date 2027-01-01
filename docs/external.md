@@ -21,7 +21,7 @@
 2. Zero Trust > Access controls > Applications에서 앱을 하나 더 만든다. 주소는 `brain.내도메인`, 경로는 `portfolio`, 정책은 Action `Bypass`, 대상은 `Everyone`. 원래 있던 앱은 고치지 않는다.
 3. 로그인하지 않은 브라우저에서 `/portfolio/`는 열리고 `/`와 `/api/state`는 로그인 화면으로 가는지 확인한다.
 
-닫으려면 `open`을 지우고 앱을 다시 켠 뒤, 2번에서 만든 앱을 지운다. 포트폴리오 폴더의 파일은 모두 공개되므로 공개하지 않을 파일은 그 폴더에 두지 않는다.
+닫으려면 `open`을 지우고 앱을 다시 켠 뒤, 2번에서 만든 앱을 지운다. `portfolio/site/`의 파일은 모두 공개되고 이 저장소에도 커밋되므로, 공개하지 않을 파일은 `portfolio/private/`에 둔다.
 
 ## 켜는 순서
 
