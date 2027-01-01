@@ -52,10 +52,13 @@ export const rows = (items, on, two = false) => `<ul class="rows${two ? ' two' :
 export const tag = (text, to) => to ? `<a class="tag" href="${go(to)}">${esc(text)}</a>` : `<span class="tag">${esc(text)}</span>`;
 // 시간 길이와 YouTube 영상 한 줄
 export const length = s => s == null ? '' : s < 3600 ? `${Math.max(1, Math.round(s / 60))}분` : `${Math.floor(s / 3600)}시간 ${Math.round(s % 3600 / 60)}분`;
+const clock = s => [s >= 3600 && Math.floor(s / 3600), String(Math.floor(s % 3600 / 60)).padStart(s >= 3600 ? 2 : 1, '0'), String(s % 60).padStart(2, '0')].filter(x => x !== false).join(':');
 export const videoRows = (list, extra = () => '') => rows(list.map(v => ({
   url: 'https://www.youtube.com/watch?v=' + v.id, title: v.title || '제목을 알 수 없는 영상',
   meta: [extra(v), v.channel, v.gone ? '볼 수 없음' : length(v.seconds)].filter(Boolean).join(', '),
 })));
+// 담은 영상은 그림으로 알아보기 쉽게 썸네일을 붙인다. 볼 수 없게 된 영상은 빈 칸으로 둔다
+export const videoList = (list, extra = () => '') => `<ul class="rows videos">${list.map(v => `<li><a href="https://www.youtube.com/watch?v=${esc(v.id)}" target="_blank" rel="noopener"><span class="thumb">${v.gone ? icon('alert') : `<img src="https://i.ytimg.com/vi/${esc(v.id)}/mqdefault.jpg" alt="" width="320" height="180" loading="lazy" referrerpolicy="no-referrer">`}${v.seconds ? `<span>${clock(v.seconds)}</span>` : ''}</span><span class="about"><b>${esc(v.title || '제목을 알 수 없는 영상')}</b>${sub([extra(v), v.channel, v.gone && '볼 수 없음'].filter(Boolean).join(', '))}</span></a></li>`).join('')}</ul>`;
 export const noteRows = (list, none = '이어진 지식이 아직 없습니다.') => list.length ? rows(list.map(n => ({ to: 'know/' + n.id, title: n.title, meta: n.git ? n.repo : day(n.date) })), 'know/' + store.arg) : `<p class="sub">${esc(none)}</p>`;
 export const workRows = (list, { none = '기다리는 일이 없습니다.', named = true, on = '', two = false } = {}) => list.length ? rows(list.map(t => ({ to: 'todo/' + t.key, title: t.title, meta: named ? project(t.project).name : '' })), 'todo/' + on, two) : `<p class="sub">${esc(none)}</p>`;
 export const more = (key, total) => total > limit(key) ? button(`${total - limit(key)}건 더 보기`, { kind: 'sm', data: `data-more="${esc(key)}"` }) : '';

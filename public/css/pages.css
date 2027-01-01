@@ -79,7 +79,8 @@ a.proj:hover { background: var(--soft); }
 @media (max-width: 48rem) {
   .mapbox, .fill .mapbox { flex-basis: 24rem; }
   .map text { font-size: 40px; }
-  .day .rows a { grid-template-columns: minmax(0, 1fr); gap: 0; }
+  .day .rows:not(.videos) a { grid-template-columns: minmax(0, 1fr); gap: 0; }
+  .rows.videos a { grid-template-columns: 7rem minmax(0, 1fr); gap: var(--sp-3); }
   .day .rows .sub { white-space: normal; }
   .team img { height: 5rem; }
   .reader { padding: var(--sp-4); }
@@ -89,6 +90,13 @@ a.proj:hover { background: var(--soft); }
 }
 
 /* 유튜브 */
+.rows.videos a { grid-template-columns: 9rem minmax(0, 1fr); align-items: start; }
+.thumb { position: relative; display: grid; place-items: center; aspect-ratio: 16 / 9; border-radius: var(--r-inner); overflow: hidden; background: var(--soft); color: var(--ink-2); }
+.thumb img { width: 100%; height: 100%; object-fit: cover; }
+.thumb > span { position: absolute; right: var(--sp-1); bottom: var(--sp-1); padding: 0 var(--sp-1); border-radius: 4px; background: var(--bg); color: var(--ink); font-size: var(--text-s); font-variant-numeric: tabular-nums; }
+.videos .about { display: grid; gap: var(--sp-1); align-content: start; }
+.videos .about b { font-weight: 500; }
+.videos .sub { white-space: normal; }
 .day { display: grid; gap: var(--sp-2); }
 .day h3 { font-size: var(--text-m); }
 .files { display: grid; gap: var(--sp-3); }

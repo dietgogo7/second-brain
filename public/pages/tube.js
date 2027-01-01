@@ -1,5 +1,5 @@
 import { limit, store, tube } from '../store.js';
-import { board, card, day, empty, esc, more, outLink, page, rows, source, stat, sub, tabs, videoRows, when } from '../ui.js';
+import { board, card, day, empty, esc, more, outLink, page, rows, source, stat, sub, tabs, videoList, videoRows, when } from '../ui.js';
 
 const count = n => n.toLocaleString('ko-KR');
 const local = iso => { const d = new Date(iso); return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`; };
@@ -15,12 +15,12 @@ const begin = d => board(`${card({ w: d?.files.length ? 'w8' : '', title: '시�
     <div class="actions">${outLink('Google 테이크아웃 열기', 'https://takeout.google.com/settings/takeout/custom/youtube', { kind: 'main' })}</div>` })}${d?.files.length ? files(d.files) : ''}`);
 
 // 날짜가 바뀌는 줄에 날짜를 적고, 그 아래에 그날의 영상을 둔다
-const daily = (list, extra) => [...Map.groupBy(list, v => local(v.at))].map(([d, vs]) => `<section class="day"><h3>${d.slice(0, 4) === local(new Date()).slice(0, 4) ? '' : d.slice(0, 4) + '년 '}${day(d)}</h3>${videoRows(vs, extra)}</section>`).join('');
+const daily = (list, draw = videoRows) => [...Map.groupBy(list, v => local(v.at))].map(([d, vs]) => `<section class="day"><h3>${d.slice(0, 4) === local(new Date()).slice(0, 4) ? '' : d.slice(0, 4) + '년 '}${day(d)}</h3>${draw(vs)}</section>`).join('');
 
 // 남기려고 재생목록에 담은 영상
 function kept(d, on) {
   const list = d.saved.filter(v => !on || v.list === on.id), key = 'tube/' + (on?.id ?? ''), name = Object.fromEntries(d.lists.map(l => [l.id, l.name]));
-  return board(`${card({ w: 'w8', title: on ? on.name : '담은 영상', side: sub(`${count(list.length)}개`), body: list.length ? daily(list.slice(0, limit(key)), on ? undefined : v => name[v.list]) + more(key, list.length) : empty({ title: '아직 없습니다', text: on?.problem ?? 'YouTube에서 이 재생목록에 영상을 담으면 한 시간 안에 나타납니다.' }) })}
+  return board(`${card({ w: 'w8', title: on ? on.name : '담은 영상', side: sub(`${count(list.length)}개`), body: list.length ? daily(list.slice(0, limit(key)), vs => videoList(vs, on ? undefined : v => name[v.list])) + more(key, list.length) : empty({ title: '아직 없습니다', text: on?.problem ?? 'YouTube에서 이 재생목록에 영상을 담으면 한 시간 안에 나타납니다.' }) })}
     ${card({ w: 'w4', title: '재생목록', body: `${rows(d.lists.map(l => ({ url: 'https://www.youtube.com/playlist?list=' + l.id, title: l.name, meta: l.problem ? '읽지 못함' : `${count(l.count)}개` })))}
       ${d.lists.filter(l => l.problem).map(l => `<p class="sub bad">${esc(l.name)}: ${esc(l.problem)}</p>`).join('')}<p class="sub">YouTube에서 영상을 이 목록에 담으면 한 시간 안에 여기 나타나고, 목록에서 빼면 여기서도 빠집니다.</p>` })}`);
 }

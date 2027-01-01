@@ -78,7 +78,7 @@ export function createApp({ sources, pageOf = pageReader(), covers = {}, portfol
       }
       if (name.startsWith('/cover/')) { const cover = covers[name.slice(7)]; return cover ? file(path.dirname(cover), path.basename(cover)) : json(404, { error: '그림이 없습니다.' }); }
       if (name.startsWith('/portfolio/') && portfolio) return file(portfolio, name.slice(11) || 'index.html');
-      return file(pub, name === '/' ? 'index.html' : name.slice(1), { 'Content-Security-Policy': "default-src 'self'; img-src 'self' data:; frame-ancestors 'none'; base-uri 'none'; form-action 'self'" });
+      return file(pub, name === '/' ? 'index.html' : name.slice(1), { 'Content-Security-Policy': "default-src 'self'; img-src 'self' data: https://i.ytimg.com; frame-ancestors 'none'; base-uri 'none'; form-action 'self'" });
     } catch (e) { if (!response.headersSent) json(e instanceof URIError ? 400 : 500, { error: '요청을 처리하지 못했습니다.' }); if (!(e instanceof URIError)) console.error(e); }
   });
 }
