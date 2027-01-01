@@ -9,7 +9,7 @@ function detail(t) {
     <div><p class="sub">${esc(p.name)}, ${esc(t.source)}</p><h3>${esc(t.title)}</h3></div>
     ${t.detail ? `<p class="prose">${esc(t.detail)}</p>` : ''}${t.why ? `<p class="prose sub">${esc(t.why)}</p>` : ''}
     ${asks ? '<div class="field"><label for="say">내 결정에 덧붙일 말</label><textarea class="input" id="say" placeholder="예: 아파트부터 먼저 적용해 줘"></textarea></div>' : ''}
-    <div class="actions">${asks ? copy('채택 지시문 복사', '채택', { kind: 'main', ic: 'copy' }) + copy('반려 지시문 복사', '반려') + copy('덧붙인 말만 복사', '') : copy('지시문 복사', '', { kind: 'main', ic: 'copy' })}${outLink('본부에서 보기', t.url, { kind: 'quiet' })}</div>
+    <div class="actions">${asks ? copy('채택 지시문 복사', '채택', { kind: 'main', ic: 'copy' }) + copy('반려 지시문 복사', '반려') + copy('덧붙인 말만 복사', '') : copy('지시문 복사', '', { kind: 'main', ic: 'copy' })}${store.state.studioUrl ? outLink('본부에서 보기', t.url, { kind: 'quiet' }) : ''}</div>
     <p class="sub">복사한 글을 Claude Code나 Codex에 붙여 넣으면 본부 기획안에 반영합니다.</p>
     <h2>관련 지식</h2>${noteRows(related(p))}` });
 }

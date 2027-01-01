@@ -1,5 +1,5 @@
 // 개발 이력: 써 본 기술(개발 스펙)과 달마다 한 일(히스토리). 지난 경험은 직접 적어 쌓는다
-import { kindOf, limit, notes, project, store } from '../store.js';
+import { guest, kindOf, limit, notes, project, store } from '../store.js';
 import { board, button, card, choices, empty, esc, link, more, noteRows, outLink, page, rows, source, split, sub, tabs, tag } from '../ui.js';
 
 const n = x => x.toLocaleString('ko-KR'), month = m => `${m.slice(0, 4)}년 ${+m.slice(5, 7)}월`, data = () => store.state.devlog.data;
@@ -10,10 +10,11 @@ const span = e => month(e.begun) + (!e.ended ? '부터' : e.ended === e.begun ? 
 // 기술마다 고른 범위에서 쓴 곳만 센다
 const used = () => data().tech.map(t => ({ ...t, uses: t.uses.filter(inArea) })).filter(t => t.uses.length);
 
-const entry = e => `<article class="entry"><div class="entry-head"><h4>${esc(e.title)}</h4>${sub(`${span(e)}, ${e.area}`)}</div>${e.text ? `<p>${esc(e.text)}</p>` : ''}${e.tech.length ? `<div class="tags">${e.tech.map(t => tag(t, to(t))).join('')}</div>` : ''}<div class="actions">${button('고치기', { kind: 'sm', data: `data-editlog="${esc(e.id)}"` })}${button(store.sure === e.id ? '정말 지우기' : '지우기', { kind: 'quiet sm', data: `data-droplog="${esc(e.id)}"` })}</div></article>`;
+const entry = e => `<article class="entry"><div class="entry-head"><h4>${esc(e.title)}</h4>${sub(`${span(e)}, ${e.area}`)}</div>${e.text ? `<p>${esc(e.text)}</p>` : ''}${e.tech.length ? `<div class="tags">${e.tech.map(t => tag(t, to(t))).join('')}</div>` : ''}${guest() ? '' : `<div class="actions">${button('고치기', { kind: 'sm', data: `data-editlog="${esc(e.id)}"` })}${button(store.sure === e.id ? '정말 지우기' : '지우기', { kind: 'quiet sm', data: `data-droplog="${esc(e.id)}"` })}</div>`}</article>`;
 
 // 경험 적기. 고칠 때도 같은 칸을 쓴다
 function form() {
+  if (guest()) return '';
   const e = data().entries.find(x => x.id === store.editing) ?? { title: '', begun: '', ended: '', area: '개인', tech: store.arg.startsWith('t-') ? [store.arg.slice(2)] : [], text: '' };
   const field = (id, label, input) => `<div class="field"><label for="log-${id}">${label}</label>${input}</div>`;
   return card({ title: e.id ? '경험 고치기' : '경험 적기', body: `<form class="log-form" data-draft="log"${e.id ? ` data-id="${esc(e.id)}"` : ''}>
@@ -30,7 +31,7 @@ function spec() {
   const list = used(), name = store.arg.startsWith('t-') ? store.arg.slice(2) : '', one = list.find(t => t.name === name) ?? (name ? data().tech.find(t => t.name === name) : null), d = data();
   const groups = d.groups.map(g => [g, list.filter(t => t.group === g)]).filter(([, l]) => l.length);
   const main = card({ cls: 'specs', keep: 'log/spec', title: '써 본 기술', side: sub(`${list.length}개`), body: groups.length ? `<div class="spec-groups">${groups.map(([g, l]) => group(g, rows(l.sort((a, b) => b.uses.length - a.uses.length).map(t => ({ to: to(t.name), title: t.name, meta: `${t.uses.length}곳` })), name ? to(name) : ''))).join('')}</div>` : empty({ title: '아직 없습니다', text: '저장소를 읽거나 경험을 적으면 여기에 모입니다.' }) });
-  if (!name) return split(main, `<div class="stack scroll">${card({ title: '모은 방법', body: `<p>이 PC의 저장소 ${d.repos.length}개와 프로젝트 소개 문서에서 기술을 찾았습니다. 여기 없는 지난 경험은 아래에 적으면 함께 쌓입니다.</p>${d.missing.length ? `<p class="sub">찾지 못한 저장소: ${esc(d.missing.join(', '))}</p>` : ''}` })}${form()}</div>`);
+  if (!name) return split(main, `<div class="stack scroll">${card({ title: '모은 방법', body: `<p>이 PC의 저장소 ${d.repos.length}개와 프로젝트 소개 문서에서 기술을 찾았습니다.${guest() ? '' : ' 여기 없는 지난 경험은 아래에 적으면 함께 쌓입니다.'}</p>${d.missing.length ? `<p class="sub">찾지 못한 저장소: ${esc(d.missing.join(', '))}</p>` : ''}` })}${form()}</div>`);
   if (!one) return split(main, card({ body: empty({ title: '이 기술은 목록에 없습니다', text: '이 기술을 적은 경험을 지웠을 수 있습니다.', action: link('개발 스펙 보기', 'log') }) }), true);
   const where = one.uses.filter(u => !u.entry), mine = d.entries.filter(e => e.tech.includes(one.name)), linked = one.notes.map(id => notes().find(x => x.id === id)).filter(x => x && inArea(x)), by = k => linked.filter(x => kindOf(x) === k).slice(0, 8);
   const place = u => u.note ? { to: 'know/' + u.note } : project(u.repo) ? { to: 'dev/' + u.repo } : { url: d.repos.find(r => r.id === u.repo)?.url || undefined, to: 'log/history' };
@@ -39,7 +40,7 @@ function spec() {
     ${where.length ? group('쓴 프로젝트', rows(where.map(u => ({ ...place(u), title: u.name, meta: u.area })))) : ''}
     ${mine.length ? group('적어 둔 경험', `<div class="entries">${mine.map(entry).join('')}</div>`) : ''}
     ${learned.length ? group('배운 것', noteRows(learned)) : ''}${made.length ? group('정한 것', noteRows(made)) : ''}
-    <div class="actions">${link('이 기술로 한 일 적기', 'log/new-' + encodeURIComponent(one.name), { kind: 'sm' })}</div>` }), true);
+    ${guest() ? '' : `<div class="actions">${link('이 기술로 한 일 적기', 'log/new-' + encodeURIComponent(one.name), { kind: 'sm' })}</div>`}` }), true);
 }
 
 // ── 히스토리 ──
@@ -60,7 +61,7 @@ export default function log() {
   if (fresh) store.arg = 't-' + store.arg.slice(4);
   return page({
     title: '개발 이력', text: '써 본 기술과 해 온 일을 쌓아 둡니다', fill: !old && !fresh, side: source('devlog'),
-    tools: tabs('개발 이력 보기', [{ to: 'log', name: '개발 스펙' }, { to: 'log/history', name: '히스토리' }], old ? 'log/history' : 'log') + `<div class="actions">${choices('개인과 회사', 'scope', ['전체', '개인', '회사'], store.scope)}</div>`,
+    tools: tabs('개발 이력 보기', [{ to: 'log', name: '개발 스펙' }, { to: 'log/history', name: '히스토리' }], old ? 'log/history' : 'log') + (guest() ? '' : `<div class="actions">${choices('개인과 회사', 'scope', ['전체', '개인', '회사'], store.scope)}</div>`),
     body: fresh ? board(`<div class="w6">${form()}</div>`) : old ? history() : spec(),
   });
 }

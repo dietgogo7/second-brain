@@ -4,6 +4,8 @@ export const small = matchMedia('(max-width: 48rem)');
 export const store = { state: null, view: 'home', arg: '', scope: '전체', kind: '전체', texts: {}, listRoute: 'know', limits: {}, picks: new Set(), editing: '', sure: '' };
 try { store.scope = localStorage.getItem('scope') || '전체'; } catch {}
 
+// 외부에서 들어온 손님은 보기만 한다. 서버도 같은 기준으로 막는다
+export const guest = () => !!store.state?.guest;
 export const knowledge = () => store.state.knowledge.data ?? { notes: [], areas: [], projects: [], map: { nodes: [], edges: [] } };
 export const notes = () => knowledge().notes;
 // 지식은 셋으로 나뉜다: 배운 것(Notion), 정한 것(GitHub), 본 것(유튜브 요약)

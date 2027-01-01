@@ -32,7 +32,7 @@ Node 22.13 이상이 필요하고 설치할 패키지는 없다.
 | `cards` | 프로젝트마다 소개 문서가 하나씩 있는 폴더. 지도에서 프로젝트를 누르면 보인다. 결정은 머리 정보의 `projects`로 프로젝트에 잇는다 |
 | `pull` | `true`면 읽기 전에 새로 받는다. `data/repos/`에 따로 받은 앱 전용 사본에만 쓴다 |
 
-이름이나 내용을 공개하면 안 되는 저장소는 `config.json`이 아니라 `config.local.json`에 같은 모양(`{ "docs": [] }`)으로 적는다. 이 파일과 `data/`는 커밋되지 않는다. 비공개 내용은 로그인 없이 보이므로, 이 앱을 웹서버로 옮길 때는 접근 제한부터 둔다.
+이름이나 내용을 공개하면 안 되는 저장소는 `config.json`이 아니라 `config.local.json`에 같은 모양(`{ "docs": [] }`)으로 적는다. 이 파일과 `data/`는 커밋되지 않는다. 외부에서 접속하게 하려면 [docs/external.md](docs/external.md)의 순서대로 로그인부터 둔다.
 
 ## 유튜브 연결
 
@@ -52,6 +52,7 @@ Node 22.13 이상이 필요하고 설치할 패키지는 없다.
 |---|---|
 | `config.json` | 포트, 본부 위치, Notion 데이터베이스, 프로젝트의 그림과 관련 개념 |
 | `server.mjs` | 로컬 서버. `127.0.0.1`에서만 열린다 |
+| `src/access.mjs`, `src/guest.mjs` | 외부 주소로 온 사람의 로그인 확인과 손님에게 보일 값 고르기 |
 | `src/notion.mjs` | Notion 목록과 본문 읽기 |
 | `src/config.mjs` | `config.json`과 이 PC에만 두는 `config.local.json` 읽기 |
 | `src/docs.mjs` | 저장소의 결정 문서 읽기 |

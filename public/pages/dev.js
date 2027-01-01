@@ -12,7 +12,7 @@ function one(p) {
   return page({
     title: p.name, text: p.line, side: source('studio'), tools: devTabs(projects(), 'dev/' + p.id),
     body: board(`<section class="card cover w8"><img src="/cover/${esc(p.id)}" alt="${esc(p.name)} 대표 그림"><div><h2>${esc(p.goal.name || p.stage)}</h2><p class="sub">${esc(p.stage)}, ${esc(counted(p))} 완료</p>${progress(p.name, p.goal.done, p.goal.total)}</div></section>
-      ${card({ w: 'w4', title: '다음에 할 일', side: sub(`${p.next.length}개`), body: workRows(p.next, { none: '정해 둔 일이 없습니다.', named: false }) + `<div class="end">${outLink('본부에서 자세히 보기', `${store.state.studioUrl}/${p.id}/`, { kind: 'sm' })}</div>` })}
+      ${card({ w: 'w4', title: '다음에 할 일', side: sub(`${p.next.length}개`), body: workRows(p.next, { none: '정해 둔 일이 없습니다.', named: false }) + (store.state.studioUrl ? `<div class="end">${outLink('본부에서 자세히 보기', `${store.state.studioUrl}/${p.id}/`, { kind: 'sm' })}</div>` : '') })}
       ${card({ w: 'w6', title: '답을 기다리는 일', side: sub(`${p.decisions.length}개`), body: workRows(p.decisions, { named: false }) })}
       ${card({ w: 'w6', title: '관련 지식', body: noteRows(related(p)) })}`),
   });

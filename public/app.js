@@ -1,6 +1,6 @@
 // 주소를 읽어 화면을 고르고, 상단 바와 모든 클릭을 맡는다
 import { mountMap } from './map.js';
-import { decisions, feeds, knowledge, limit, notes, picked, showMore, small, store } from './store.js';
+import { decisions, feeds, guest, knowledge, limit, notes, picked, showMore, small, store } from './store.js';
 import { esc, go, icon, page, problem } from './ui.js';
 import home from './pages/home.js';
 import know, { filter, reading } from './pages/know.js';
@@ -16,6 +16,7 @@ import parts from './pages/parts.js';
 const pages = { home, know, dev, todo, log, tube, folio, link, find, parts };
 // 상단 메뉴. 새 공간은 여기와 pages에 한 줄씩 더한다
 const spaces = [['home', '홈'], ['know', '지식'], ['dev', '개발본부'], ['log', '개발 이력'], ['tube', '유튜브'], ['folio', '포트폴리오']];
+const open = ['know', 'log', 'find']; // 손님이 볼 수 있는 화면
 const within = { todo: 'dev', parts: 'link' };
 
 const $top = document.getElementById('top'), $main = document.getElementById('main'), $toast = document.getElementById('toast');
@@ -28,15 +29,16 @@ let stamp = '', poll, toastTimer;
 function parse() {
   const [, view, ...rest] = location.hash.split('/');
   store.view = Object.hasOwn(pages, view ?? '') ? view : 'home';
+  if (guest() && !open.includes(store.view)) { store.view = 'know'; store.arg = ''; return; }
   try { store.arg = decodeURIComponent(rest.join('/')); } catch { store.arg = ''; }
 }
 
 function top() {
   const on = within[store.view] ?? store.view, n = decisions().length, bad = feeds.some(id => store.state[id]?.error), cur = id => id === on ? ' aria-current="page"' : '';
   $top.innerHTML = `<a class="brand" href="${go('home')}">세컨 브레인</a>
-    <nav class="nav" aria-label="주 메뉴">${spaces.map(([id, name]) => `<a href="${go(id)}"${cur(id)}>${name}${id === 'dev' && n ? `<b aria-label="답할 일 ${n}개">${n}</b>` : ''}</a>`).join('')}</nav>
-    <form class="search" role="search">${icon('search')}<input class="input" name="q" type="search" placeholder="지식과 개발본부에서 찾기" aria-label="전체 검색" aria-keyshortcuts="/" autocomplete="off" value="${store.view === 'find' ? esc(store.arg) : ''}"><kbd aria-hidden="true">/</kbd></form>
-    <a class="btn quiet" href="${go('link')}"${cur('link')} aria-label="${bad ? '연결 확인' : '연결'}">${icon(bad ? 'alert' : 'link')}<span>${bad ? '연결 확인' : '연결'}</span></a>`;
+    <nav class="nav" aria-label="주 메뉴">${spaces.filter(([id]) => !guest() || open.includes(id)).map(([id, name]) => `<a href="${go(id)}"${cur(id)}>${name}${id === 'dev' && n ? `<b aria-label="답할 일 ${n}개">${n}</b>` : ''}</a>`).join('')}</nav>
+    <form class="search" role="search">${icon('search')}<input class="input" name="q" type="search" placeholder="${guest() ? '지식에서 찾기' : '지식과 개발본부에서 찾기'}" aria-label="전체 검색" aria-keyshortcuts="/" autocomplete="off" value="${store.view === 'find' ? esc(store.arg) : ''}"><kbd aria-hidden="true">/</kbd></form>
+    ${guest() ? '' : `<a class="btn quiet" href="${go('link')}"${cur('link')} aria-label="${bad ? '연결 확인' : '연결'}">${icon(bad ? 'alert' : 'link')}<span>${bad ? '연결 확인' : '연결'}</span></a>`}`;
 }
 
 function drawMap() {

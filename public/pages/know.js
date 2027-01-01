@@ -1,4 +1,4 @@
-import { cards, inScope, KINDS, kindOf, knowledge, limit, near, notes, showMore, small, store } from '../store.js';
+import { cards, guest, inScope, KINDS, kindOf, knowledge, limit, near, notes, showMore, small, store } from '../store.js';
 import { areaTabs, button, card, choices, day, duo, empty, esc, link, mapBox, more, outLink, page, rows, source, split, sub, tag } from '../ui.js';
 import { brief, summary } from './watched.js';
 
@@ -61,7 +61,7 @@ const section = (name, body, cls = '') => `<section${cls ? ` class="${cls}"` : '
 function text(n) {
   const t = store.texts[n.id], lead = !n.git && n.gist ? section('핵심 결론', `<p>${esc(n.gist)}</p>`, 'lead') : '';
   if (!t || t.busy) return lead + '<p class="sub" role="status">본문을 읽는 중입니다.</p>';
-  if (t.error) return lead + `<div class="state"><p>${esc(t.error)}</p>${t.locked ? link('Notion 연결하기', 'link', { ic: 'link' }) : button('다시 읽기', { ic: 'refresh', data: 'data-reread="1"' })}</div>`;
+  if (t.error) return lead + `<div class="state"><p>${esc(t.error)}</p>${t.locked && guest() ? '' : t.locked ? link('Notion 연결하기', 'link', { ic: 'link' }) : button('다시 읽기', { ic: 'refresh', data: 'data-reread="1"' })}</div>`;
   if (!t.sections.length) return lead + '<p class="sub">본문이 비어 있습니다.</p>';
   // 본문에도 핵심 결론이 있으면 제목을 되풀이하지 않고 요약 아래에 이어 쓴다
   if (!n.git) return lead + t.sections.map(s => section(lead && s.name === '핵심 결론' ? '' : s.name, blocks(s.blocks))).join('');
@@ -86,12 +86,12 @@ function article(n) {
 export default function know() {
   const { arg } = store, list = filter(arg), one = list ? null : reading();
   const head = {
-    title: '지식', text: '배운 것, 정한 것, 본 것을 한 지도에서 봅니다', fill: true, side: `<div class="sources">${source('docs')}${source('knowledge')}</div>`,
-    tools: areaTabs(list ? (arg ? 'know/' + arg : 'know') : '') + `<div class="actions">${choices('지식의 종류', 'kind', ['전체', ...KINDS], store.kind)}${choices('개인과 회사', 'scope', ['전체', '개인', '회사'], store.scope)}</div>`,
+    title: '지식', text: guest() ? '배운 것과 정한 것을 한 지도에서 봅니다' : '배운 것, 정한 것, 본 것을 한 지도에서 봅니다', fill: true, side: `<div class="sources">${source('docs')}${source('knowledge')}</div>`,
+    tools: areaTabs(list ? (arg ? 'know/' + arg : 'know') : '') + `<div class="actions">${choices('지식의 종류', 'kind', ['전체', ...KINDS.filter(k => !guest() || k !== '본 것')], store.kind)}${guest() ? '' : choices('개인과 회사', 'scope', ['전체', '개인', '회사'], store.scope)}</div>`,
   };
   // 보던 목록에 없는 글을 열었으면 전체 목록 옆에서 읽는다. 휴대폰에서는 글부터 보이게 거르는 줄을 뺀다
   if (one && !filter(store.listRoute.split('/').slice(1).map(decodeURIComponent).join('/'))?.keep(one)) store.listRoute = 'know';
   if (!list) return page({ ...head, ...(small.matches && { side: '', tools: '' }), body: duo(shelf(), one ? (one.video ? summary(one) : article(one)) : card({ body: empty({ title: '이 지식은 목록에 없습니다', text: '원본에서 지웠거나 옮겼을 수 있습니다.', action: link('지도 보기', 'know') }) }), true) });
-  const legend = '<div class="legend"><span><i class="round"></i>배운 것, Notion</span><span><i></i>정한 것, GitHub</span><span><i class="play"></i>본 것, 유튜브</span></div>';
+  const legend = '<div class="legend"><span><i class="round"></i>배운 것, Notion</span><span><i></i>정한 것, GitHub</span>' + (guest() ? '' : '<span><i class="play"></i>본 것, 유튜브</span>') + '</div>';
   return page({ ...head, body: split(card({ cls: 'mapcard', title: '지식 지도', side: legend, body: mapBox() }), beside(arg)) });
 }

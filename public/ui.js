@@ -1,6 +1,6 @@
 // 공통 부품. 화면은 이 함수들만 조합하고, 새 모양이 필요하면 여기와 css/parts.css에 먼저 만든다.
 // 글자를 받는 인자는 여기서 이스케이프한다. 이름이 body, side처럼 HTML을 받는 인자는 그대로 넣는다.
-import { decisions, knowledge, limit, project, store } from './store.js';
+import { decisions, guest, knowledge, limit, project, store } from './store.js';
 
 export const esc = s => String(s ?? '').replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
 export const go = p => `#/${p}`;
@@ -77,6 +77,7 @@ export const problem = ({ title, text, action = '' }) => `<div class="state bad"
 export function source(name) {
   const s = store.state[name], label = FEEDS[name];
   const at = s.data?.at ? `${label} ${when(s.data.at)}${s.data.copy ? ' 사본' : ' 기준'}` : `${label}에서 아직 읽지 못했습니다`;
+  if (guest()) return `<div class="source">${sub(at)}</div>`;
   const act = s.ready ? button(s.busy ? '읽는 중' : '새로고침', { kind: 'quiet sm', ic: 'refresh', data: `data-refresh="${name}"`, disabled: s.busy }) : store.view === 'link' ? '' : link('Notion 연결하기', 'link', { kind: 'quiet sm', ic: 'link' });
   return `<div class="source">${s.error ? `<span class="sub bad">${esc(s.error)}</span>` : ''}${sub(at)}${act}</div>`;
 }
