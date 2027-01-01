@@ -47,6 +47,7 @@
   .board > .w8 { grid-column: span 12; }
   .split { grid-template-columns: minmax(0, 1fr); }
   .duo { grid-template-columns: minmax(0, 2fr) minmax(0, 3fr); align-items: start; }
+  .tools { flex-wrap: wrap; }
   .head.big { flex-direction: column; align-items: stretch; }
   .head.big > .stats { flex: none; }
 }
@@ -55,7 +56,7 @@
   .nav { order: 3; flex: 1 0 100%; overflow-x: auto; scrollbar-width: none; margin-block: calc(var(--sp-1) * -1); padding-block: var(--sp-1); }
   .brand { margin-right: 0; }
   .top form { flex: 1 1 0; }
-  .head:not(.big), .tools { flex-wrap: wrap; }
+  .head:not(.big) { flex-wrap: wrap; }
 }
 @media (max-width: 48rem) {
   .top { position: static; }

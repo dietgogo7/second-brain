@@ -5,6 +5,7 @@
 :root {
   color-scheme: dark;
   --font: "Pretendard Variable", Pretendard, "Malgun Gothic", system-ui, sans-serif;
+  --mono: Consolas, ui-monospace, monospace;
 
   /* 글자 */
   --text-s: .875rem;

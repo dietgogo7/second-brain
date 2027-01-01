@@ -3,7 +3,7 @@ import { knowledgeMap } from './map.js';
 import { decisions, feeds, knowledge, limit, notes, picked, showMore, small, store } from './store.js';
 import { esc, go, icon, page, problem } from './ui.js';
 import home from './pages/home.js';
-import know, { filter } from './pages/know.js';
+import know, { filter, reading } from './pages/know.js';
 import dev from './pages/dev.js';
 import todo from './pages/todo.js';
 import tube from './pages/tube.js';
@@ -42,10 +42,10 @@ function drawMap() {
   const box = $main.querySelector('[data-map]');
   if (!box) return;
   const { arg, view, scope } = store, rest = arg.slice(2), ratio = Math.min(2.4, Math.max(.8, box.clientWidth / box.clientHeight || 1.6));
-  box.innerHTML = knowledgeMap({ ...knowledge().map, notes: notes(), ratio, small: small.matches, scope, ...(view === 'know' && { area: arg.startsWith('a-') ? rest : '', concept: arg.startsWith('c-') ? rest : '', note: /^[ac]-/.test(arg) ? '' : arg }) });
+  box.innerHTML = knowledgeMap({ ...knowledge().map, notes: notes(), ratio, small: small.matches, scope, ...(view === 'know' && { kind: store.kind, area: arg.startsWith('a-') ? rest : '', concept: arg.startsWith('c-') ? rest : '', project: arg.startsWith('p-') ? rest : '', inbox: arg === 'inbox' }) });
 }
 
-function render() {
+function render(moved = false) {
   if (!store.state) return;
   // 누른 줄의 초점을 화면을 다시 그린 뒤에도 이어 준다
   const focused = $main.contains(document.activeElement) ? document.activeElement.getAttribute('href') : null;
@@ -57,15 +57,32 @@ function render() {
   if (box) sized.observe(box);
   document.title = store.view === 'home' ? '세컨 브레인' : `${title} | 세컨 브레인`;
   $main.querySelectorAll('[data-keep]').forEach(el => { el.scrollTop = scrolls[el.dataset.keep] ?? 0; });
+  // 다른 글로 옮겨 왔을 때만, 고른 줄이 목록 밖에 있으면 보이게 한다
+  if (moved) $main.querySelectorAll('[data-keep] [aria-current]').forEach(a => {
+    const box = a.closest('[data-keep]'), b = box.getBoundingClientRect(), r = a.getBoundingClientRect();
+    if (r.top < b.top || r.bottom > b.bottom) box.scrollTop += r.top - b.top - b.height / 3;
+  });
   if (focused) [...$main.querySelectorAll('a')].find(a => a.getAttribute('href') === focused)?.focus({ preventScroll: true });
+  loadText();
 }
 
 function route() {
   const before = store.view;
   parse();
-  if (store.view === 'know' && filter(store.arg)) { const next = 'know' + (store.arg ? '/' + encodeURIComponent(store.arg) : ''); if (next !== store.listRoute) delete scrolls[next]; store.listRoute = next; }
-  render();
+  if (store.view === 'know' && filter(store.arg)) { const next = 'know' + (store.arg ? '/' + encodeURIComponent(store.arg) : ''); if (next !== store.listRoute) for (const key of Object.keys(scrolls)) if (key.startsWith(next + '/') || key === 'shelf/' + next) delete scrolls[key]; store.listRoute = next; }
+  render(true);
   if (before !== store.view) { scrollTo(0, 0); $main.focus({ preventScroll: true }); } else if (small.matches) scrollTo(0, 0);
+}
+
+// 글을 열면 본문을 읽어 온다. 한 번 읽은 글은 원본이 바뀔 때까지 다시 읽지 않는다
+async function loadText() {
+  const n = reading();
+  if (!n || store.texts[n.id]) return;
+  const texts = store.texts;
+  texts[n.id] = { busy: true };
+  const r = await fetch('/api/note/' + encodeURIComponent(n.id)).catch(() => null), body = await r?.json().catch(() => null);
+  texts[n.id] = r?.ok && body ? body : { error: body?.error ?? '본문을 읽지 못했습니다. 앱이 켜져 있는지 확인하세요.', locked: r?.status === 409 };
+  if (reading()?.id === n.id) render();
 }
 
 function toast(text) { $toast.textContent = text; clearTimeout(toastTimer); toastTimer = setTimeout(() => $toast.textContent = '', 4000); }
@@ -78,7 +95,7 @@ async function load() {
     const next = await response.json(), mark = JSON.stringify(feeds.map(id => next[id]).map(s => [s.data?.at, s.busy, s.error, s.ready])), first = !store.state;
     store.state = next;
     // 글을 쓰는 중이면 화면을 갈아 끼우지 않는다
-    if (first) { stamp = mark; route(); } else if (mark !== stamp && !document.activeElement?.matches('input, textarea') && !document.getElementById('say')?.value) { stamp = mark; const y = scrollY; render(); scrollTo(0, y); }
+    if (first) { stamp = mark; route(); } else if (mark !== stamp && !document.activeElement?.matches('input, textarea') && !document.getElementById('say')?.value) { stamp = mark; store.texts = {}; const y = scrollY; render(); scrollTo(0, y); }
   } catch (e) {
     if (e instanceof Error && e.message && !(e instanceof TypeError)) console.error(e);
     if (store.state) toast('앱 서버와 연결이 끊겼습니다. 앱이 켜져 있는지 확인하세요.');
@@ -90,6 +107,8 @@ async function load() {
 const actions = {
   more(key) { const from = limit(key); showMore(key); render(); $main.querySelectorAll(`[data-keep] .rows a, .w8 .rows a`)[from]?.focus(); },
   scope(value) { store.scope = value; try { localStorage.setItem('scope', value); } catch {} render(); $main.querySelector(`[data-scope="${value}"]`)?.focus(); },
+  kind(value) { store.kind = value; render(); $main.querySelector(`.seg [data-kind="${value}"]`)?.focus(); },
+  reread() { delete store.texts[store.arg]; render(); },
   async refresh(name, button) {
     button.disabled = true;
     const r = await fetch('/api/refresh/' + name, { method: 'POST' }).catch(() => null);
@@ -104,7 +123,7 @@ const actions = {
 };
 
 addEventListener('hashchange', route);
-small.addEventListener('change', render);
+small.addEventListener('change', () => render());
 document.addEventListener('visibilitychange', () => { if (!document.hidden) load(); });
 document.addEventListener('keydown', e => { if (e.key === '/' && !e.ctrlKey && !e.metaKey && !e.altKey && !document.activeElement?.matches('input, textarea')) { e.preventDefault(); $top.querySelector('input')?.select(); } });
 $top.addEventListener('submit', e => { e.preventDefault(); const q = new FormData(e.target).get('q').trim(); if (q) location.hash = go('find/' + encodeURIComponent(q)); });

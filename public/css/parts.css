@@ -62,6 +62,15 @@
 .rows .sub { line-height: 1.7143; white-space: nowrap; font-weight: 400; }
 .rows.two { grid-template-columns: repeat(2, minmax(0, 1fr)); column-gap: var(--sp-6); }
 
+/* 묶음과 꼬리표 */
+.group { display: grid; align-content: start; justify-items: start; gap: var(--sp-2); min-width: 0; }
+.group > .rows { width: calc(100% + var(--sp-3) * 2); }
+.group h3 { font-size: var(--text-m); }
+.tags { display: flex; flex-wrap: wrap; gap: var(--sp-2); }
+.tag { padding: .125rem var(--sp-3); border-radius: var(--r-full); background: var(--soft); font-size: var(--text-s); white-space: nowrap; }
+a.tag:hover { background: var(--line); }
+.sources { display: flex; flex-wrap: wrap; justify-content: flex-end; gap: var(--sp-1) var(--sp-6); }
+
 /* 상태: 비어 있음, 읽는 중, 문제 */
 .state { display: grid; justify-items: start; gap: var(--sp-2); padding-block: var(--sp-2); }
 .state > .icon { width: 1.5rem; height: 1.5rem; color: var(--ink-2); }
@@ -96,6 +105,7 @@ progress::-moz-progress-bar { background: var(--violet); }
 .toast:empty { display: none; }
 
 @media (max-width: 48rem) {
+  .sources { justify-content: flex-start; }
   .card { padding: var(--sp-4); }
   .tabs { flex-wrap: nowrap; overflow-x: auto; scrollbar-width: none; margin: calc(var(--sp-1) * -1) calc(var(--gutter) * -1); padding: var(--sp-1) var(--gutter); max-width: 100vi; }
   .stats { gap: var(--sp-2); }

@@ -43,7 +43,7 @@ export function classify(notes) {
   const hits = notes.map(n => rules.flatMap(([, , pattern], i) => pattern.test(n.title) ? [i] : []));
   const count = rules.map((_, i) => hits.filter(h => h.includes(i)).length);
   return notes.map((n, k) => {
-    const c = (hits[k].length ? [...hits[k]] : [fallback(n.topics ?? [])]).sort((a, b) => count[a] - count[b]).slice(0, 3);
+    const c = (hits[k].length ? [...hits[k]] : [n.concept && at(n.concept) >= 0 ? at(n.concept) : fallback(n.topics ?? [])]).sort((a, b) => count[a] - count[b]).slice(0, 3);
     return { ...n, concepts: c.map(i => concepts[i].name), domain: concepts[c[0]].domain };
   });
 }

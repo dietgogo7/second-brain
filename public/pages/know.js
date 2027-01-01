@@ -1,36 +1,88 @@
-import { inScope, knowledge, limit, notes, store } from '../store.js';
-import { areaTabs, card, choices, day, empty, esc, link, mapBox, more, noteRows, outLink, page, source, split, sub, tabs } from '../ui.js';
+import { inScope, knowledge, limit, near, notes, showMore, small, store } from '../store.js';
+import { areaTabs, button, card, choices, day, duo, empty, esc, link, mapBox, more, outLink, page, rows, source, split, sub, tag } from '../ui.js';
 
-// 주소: know 전체, know/a-영역, know/c-개념, know/inbox 정리할 지식, know/<id> 지식 하나
+// 주소: know 전체, know/a-영역, know/c-개념, know/p-프로젝트, know/inbox 정리할 지식, know/<id> 글 하나
 export function filter(arg) {
-  const rest = arg.slice(2);
-  if (arg.startsWith('a-')) return { name: knowledge().areas.find(a => a.id === rest)?.name ?? '없는 영역', keep: n => n.domain === rest };
+  const rest = arg.slice(2), k = knowledge();
+  if (arg.startsWith('a-')) return { name: k.areas.find(a => a.id === rest)?.name ?? '없는 영역', keep: n => n.domain === rest };
   if (arg.startsWith('c-')) return { name: rest, keep: n => n.concepts.includes(rest) };
+  if (arg.startsWith('p-')) return { name: k.projects?.find(p => p.id === rest)?.name ?? '없는 프로젝트', keep: n => n.projects.includes(rest) };
   if (arg === 'inbox') return { name: '정리할 지식', keep: n => n.status === 'Inbox' };
-  if (!arg) return { name: '최근에 배운 것', keep: () => true };
+  if (!arg) return { name: '모든 지식', keep: () => true };
   return null;
 }
+export const reading = () => store.view === 'know' && !filter(store.arg) ? notes().find(n => n.id === store.arg) : undefined;
 
-function list(arg) {
-  const { name, keep } = filter(arg), found = inScope().filter(keep), key = store.listRoute;
-  return card({ title: name, side: sub(`${found.length}건`), keep: key, body: noteRows(found.slice(0, limit(key)), '이 조건에 맞는 지식이 없습니다.') + more(key, found.length) });
+const where = n => n.git ? n.repo : 'Notion', on = () => 'know/' + store.arg;
+const line = meta => n => ({ to: 'know/' + n.id, title: n.title, meta: meta(n) });
+
+// ── 지도 옆 칸 ──
+function group(title, list, kind, count, meta, none) {
+  const all = list.length > count ? button(`${list.length}건 모두 보기`, { kind: 'sm', data: `data-kind="${kind}"` }) : '';
+  return `<section class="group"><h3>${title}</h3>${list.length ? rows(list.slice(0, count).map(line(meta))) : `<p class="sub">${none}</p>`}${all}</section>`;
+}
+function beside(arg) {
+  const { name, keep } = filter(arg), found = inScope().filter(keep), made = found.filter(n => n.git), learned = found.filter(n => !n.git), key = `${store.listRoute}/${store.kind}`;
+  const body = store.kind !== '전체'
+    ? (found.length ? rows(found.slice(0, limit(key)).map(line(n => n.git ? n.repo : day(n.date)))) + more(key, found.length) : '<p class="sub">이 조건에 맞는 지식이 없습니다.</p>')
+    : `<div class="pair"><p><span class="sub">배운 것</span><b>${learned.length}건</b></p><p><span class="sub">정한 것</span><b>${made.length}건</b></p></div>
+      ${group('정한 것', made, '정한 것', 6, where, '아직 이어진 결정이 없습니다.')}${group('배운 것', learned, '배운 것', 8, n => day(n.date), '아직 이어진 배움이 없습니다.')}`;
+  return card({ title: name, side: arg ? link('전체 보기', 'know', { kind: 'quiet sm' }) : store.kind === '전체' ? '' : sub(`${found.length}건`), keep: key, body });
 }
 
-function detail(n) {
-  const facts = [n.area, n.type, n.status === 'Inbox' ? '정리 전' : n.status, day(n.date)].filter(Boolean).join(', ');
-  const near = notes().filter(m => m !== n && m.concepts.some(c => n.concepts.includes(c))).slice(0, 5);
-  return card({ keep: 'note/' + n.id, body: `<div class="actions">${link('목록으로', store.listRoute, { kind: 'sm', ic: 'back' })}</div>
-    <h3>${esc(n.title)}</h3><p class="sub">${esc(facts)}</p>${n.gist ? `<p>${esc(n.gist)}</p>` : '<p class="sub">핵심 결론은 Notion 원문에서 볼 수 있습니다.</p>'}
-    ${tabs('개념', n.concepts.map(c => ({ to: 'know/c-' + encodeURIComponent(c), name: c })))}<div class="actions">${outLink('Notion에서 열기', n.url, { kind: 'main' })}</div>
-    <h2>비슷한 지식</h2>${noteRows(near)}` });
+// ── 글 읽기 ──
+function shelf() {
+  const { name, keep } = filter(store.listRoute.split('/').slice(1).map(decodeURIComponent).join('/')) ?? filter(''), found = inScope().filter(keep), key = 'shelf/' + store.listRoute;
+  // 연 글이 목록 아래쪽에 있으면 거기까지 펼친다
+  while (found.findIndex(n => n.id === store.arg) >= limit(key)) showMore(key);
+  const days = Map.groupBy(found.slice(0, limit(key)), n => n.date);
+  return card({ title: name, side: link('지도로', store.listRoute, { kind: 'quiet sm', ic: 'back' }), keep: key, body: [...days].map(([d, list]) => `<section class="group"><h3>${day(d)}</h3>${rows(list.map(line(where)), on())}</section>`).join('') + more(key, found.length) });
+}
+
+function blocks(list) {
+  let out = '', open = '';
+  const shut = next => { if (open !== next) { if (open) out += `</${open}>`; if (next) out += `<${next}>`; open = next; } };
+  for (const b of list) {
+    if (b.li !== undefined) { shut(b.in && open ? open : b.n ? 'ol' : 'ul'); out += `<li${b.in ? ' class="in"' : b.n ? ` value="${+b.n}"` : ''}>${esc(b.li)}</li>`; continue; }
+    shut('');
+    if (b.table) out += `<div class="wide"><table><thead><tr>${b.table[0].map(c => `<th scope="col">${esc(c)}</th>`).join('')}</tr></thead><tbody>${b.table.slice(1).map(r => `<tr>${r.map(c => `<td>${esc(c)}</td>`).join('')}</tr>`).join('')}</tbody></table></div>`;
+    else out += b.code !== undefined ? `<pre tabindex="0"><code>${esc(b.code)}</code></pre>` : b.h ? `<h4>${esc(b.h)}</h4>` : `<p>${esc(b.p)}</p>`;
+  }
+  shut('');
+  return out;
+}
+const section = (name, body, cls = '') => `<section${cls ? ` class="${cls}"` : ''}>${name ? `<h3>${esc(name)}</h3>` : ''}${body}</section>`;
+
+function text(n) {
+  const t = store.texts[n.id], lead = !n.git && n.gist ? section('핵심 결론', `<p>${esc(n.gist)}</p>`, 'lead') : '';
+  if (!t || t.busy) return lead + '<p class="sub" role="status">본문을 읽는 중입니다.</p>';
+  if (t.error) return lead + `<div class="state"><p>${esc(t.error)}</p>${t.locked ? link('Notion 연결하기', 'link', { ic: 'link' }) : button('다시 읽기', { ic: 'refresh', data: 'data-reread="1"' })}</div>`;
+  if (!t.sections.length) return lead + '<p class="sub">본문이 비어 있습니다.</p>';
+  if (!n.git) return lead + t.sections.map(s => section(s.name, blocks(s.blocks))).join('');
+  // 결정은 왜 그렇게 정했는지부터 읽는다. 제목 바로 아래의 상태와 링크 모음은 맨 뒤로 보낸다
+  const why = t.sections.find(s => /이유/.test(s.name)), facts = t.sections.filter(s => !s.name), rest = t.sections.filter(s => s !== why && s.name);
+  return (why ? section('왜 이렇게 정했나', blocks(why.blocks), 'lead') : '') + rest.map(s => section(s.name, blocks(s.blocks))).join('') + facts.map(s => section('문서 정보', blocks(s.blocks))).join('');
+}
+
+function article(n) {
+  const facts = [n.git ? n.repo + ' 저장소' : 'Notion', n.area, n.type, n.status === 'Inbox' ? '정리 전' : n.status, day(n.date)].filter(Boolean);
+  const same = (title, list, meta, none) => `<section class="group"><h3>${title}</h3>${list.length ? rows(list.map(line(meta))) : `<p class="sub">${none}</p>`}</section>`;
+  return card({ keep: 'note/' + n.id, cls: 'reader', body: `<div class="actions back">${link('지도로', store.listRoute, { kind: 'sm', ic: 'back' })}</div>
+    <div class="reader-head"><div class="tags">${facts.map(f => tag(f)).join('')}</div><h2>${esc(n.title)}</h2><div class="tags">${n.concepts.map(c => tag(c, 'know/c-' + encodeURIComponent(c))).join('')}</div></div>
+    <div class="body">${text(n)}</div>
+    ${n.url ? `<div class="actions">${outLink(n.git ? 'GitHub에서 열기' : 'Notion에서 열기', n.url, { kind: 'main' })}</div>` : ''}
+    <div class="linked">${same('같은 개념의 배움', near(n, false), x => day(x.date), '아직 없습니다.')}${same('같은 개념의 결정', near(n, true), where, '아직 없습니다.')}</div>` });
 }
 
 export default function know() {
-  const { arg } = store, one = filter(arg) ? null : notes().find(n => n.id === arg);
-  const side = one ? detail(one) : filter(arg) ? list(arg) : card({ body: empty({ title: '이 지식은 목록에 없습니다', text: 'Notion에서 지웠거나 옮겼을 수 있습니다.', action: link('전체 지식 보기', 'know') }) });
-  return page({
-    title: '지식', text: '점을 누르면 이어진 지식만 밝아집니다', side: source('knowledge'), fill: true,
-    tools: areaTabs(one ? '' : arg ? 'know/' + arg : 'know') + choices('개인과 회사', 'scope', ['전체', '개인', '회사'], store.scope),
-    body: split(card({ cls: 'mapcard', title: '지식 지도', side: arg ? link('전체 보기', 'know', { kind: 'quiet sm' }) : '', body: mapBox() }), side, !!one),
-  });
+  const { arg } = store, list = filter(arg), one = list ? null : reading();
+  const head = {
+    title: '지식', text: '배운 것과 정한 것을 한 지도에서 봅니다', fill: true, side: `<div class="sources">${source('docs')}${source('knowledge')}</div>`,
+    tools: areaTabs(list ? (arg ? 'know/' + arg : 'know') : '') + `<div class="actions">${choices('배운 것과 정한 것', 'kind', ['전체', '배운 것', '정한 것'], store.kind)}${choices('개인과 회사', 'scope', ['전체', '개인', '회사'], store.scope)}</div>`,
+  };
+  // 보던 목록에 없는 글을 열었으면 전체 목록 옆에서 읽는다. 휴대폰에서는 글부터 보이게 거르는 줄을 뺀다
+  if (one && !filter(store.listRoute.split('/').slice(1).map(decodeURIComponent).join('/'))?.keep(one)) store.listRoute = 'know';
+  if (!list) return page({ ...head, ...(small.matches && { side: '', tools: '' }), body: duo(shelf(), one ? article(one) : card({ body: empty({ title: '이 지식은 목록에 없습니다', text: '원본에서 지웠거나 옮겼을 수 있습니다.', action: link('지도 보기', 'know') }) }), true) });
+  const legend = '<div class="legend"><span><i class="round"></i>배운 것, Notion</span><span><i></i>정한 것, GitHub</span></div>';
+  return page({ ...head, body: split(card({ cls: 'mapcard', title: '지식 지도', side: legend, body: mapBox() }), beside(arg)) });
 }

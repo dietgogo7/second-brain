@@ -3,8 +3,9 @@ import { readFile } from 'node:fs/promises';
 import { existsSync, readFileSync } from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { buildKnowledge } from './src/knowledge.mjs';
-import { readNotion } from './src/notion.mjs';
+import { readDocs } from './src/docs.mjs';
+import { combine } from './src/knowledge.mjs';
+import { readNotion, readPage } from './src/notion.mjs';
 import { source } from './src/source.mjs';
 import { coverPaths, readStudio } from './src/studio.mjs';
 import { youtubeConfig, youtubeSource } from './src/youtube/collect.mjs';
@@ -18,14 +19,35 @@ const minute = 60_000;
 export function defaultSources() {
   const token = process.env.NOTION_TOKEN?.trim(), data = name => path.join(root, 'data', name);
   return {
-    knowledge: source({ file: data('knowledge.json'), maxAge: 60 * minute, ready: () => !!token, read: async () => buildKnowledge(await readNotion(config.notion, token)) }),
+    knowledge: source({ file: data('knowledge.json'), maxAge: 60 * minute, ready: () => !!token, read: () => readNotion(config.notion, token) }),
+    docs: source({ file: data('docs.json'), maxAge: 10 * minute, read: async () => readDocs(config.docs, root) }),
     studio: source({ file: data('studio.json'), maxAge: 10 * minute, read: () => readStudio(config, root) }),
     youtube: youtubeSource(youtubeConfig(config, root)),
   };
 }
 
-export function createApp({ sources, covers = {}, portfolio, port = config.port }) {
+// Notion 본문은 글을 열 때 읽고, 고쳐지지 않았으면 다시 읽지 않는다
+export function pageReader(token = process.env.NOTION_TOKEN?.trim(), read = readPage) {
+  const kept = new Map();
+  return async note => {
+    if (!token) throw Object.assign(new Error('Notion 토큰을 연결하면 본문까지 여기서 읽을 수 있습니다.'), { status: 409 });
+    const old = kept.get(note.id);
+    if (old && old.edited === note.edited) return old.sections;
+    const sections = await read(note.id, token);
+    kept.set(note.id, { edited: note.edited, sections });
+    return sections;
+  };
+}
+
+export function createApp({ sources, pageOf = pageReader(), covers = {}, portfolio, port = config.port }) {
   const hosts = new Set([`127.0.0.1:${port}`, `localhost:${port}`]), pub = path.join(root, 'public');
+  let made = { mark: '' };
+  // 지도 계산은 원본이 바뀌었을 때만 다시 한다
+  const state = () => {
+    const all = Object.fromEntries(Object.entries(sources).map(([id, s]) => [id, s.view()])), { knowledge: k, docs: d } = all, mark = [k.data?.at, d.data?.at].join();
+    if (made.mark !== mark) made = { mark, data: k.data || d.data ? { at: k.data?.at ?? null, copy: k.data?.copy, ...combine(k.data, d.data) } : null };
+    return { ...all, knowledge: { ...k, data: made.data }, docs: { ...d, data: d.data && { at: d.data.at, count: d.data.notes.length, missing: d.data.missing } } };
+  };
   return createServer(async (request, response) => {
     const send = (status, body, type = 'application/json; charset=utf-8', extra = {}) => { response.writeHead(status, { 'Content-Type': type, 'X-Content-Type-Options': 'nosniff', 'Cache-Control': 'no-cache', ...extra }); response.end(request.method === 'HEAD' ? undefined : body); };
     const json = (status, value) => send(status, JSON.stringify(value));
@@ -47,7 +69,12 @@ export function createApp({ sources, covers = {}, portfolio, port = config.port 
         return json(202, { ok: true });
       }
       if (!['GET', 'HEAD'].includes(request.method)) return json(405, { error: '쓸 수 없는 요청입니다.' });
-      if (name === '/api/state') return json(200, { ...Object.fromEntries(Object.entries(sources).map(([id, s]) => [id, s.view()])), studioUrl: config.studioUrl, portfolio: !!portfolio });
+      if (name === '/api/state') return json(200, { ...state(), studioUrl: config.studioUrl, portfolio: !!portfolio });
+      if (name.startsWith('/api/note/')) {
+        const id = name.slice(10), doc = sources.docs.view().data?.notes.find(n => n.id === id), note = doc ?? sources.knowledge.view().data?.notes.find(n => n.id === id);
+        if (!note) return json(404, { error: '이 지식은 목록에 없습니다.' });
+        try { return json(200, { sections: doc ? doc.sections : await pageOf(note) }); } catch (e) { return json(e.status ?? 502, { error: e.message }); }
+      }
       if (name.startsWith('/cover/')) { const cover = covers[name.slice(7)]; return cover ? file(path.dirname(cover), path.basename(cover)) : json(404, { error: '그림이 없습니다.' }); }
       if (name.startsWith('/portfolio/') && portfolio) return file(portfolio, name.slice(11) || 'index.html');
       return file(pub, name === '/' ? 'index.html' : name.slice(1), { 'Content-Security-Policy': "default-src 'self'; img-src 'self' data:; frame-ancestors 'none'; base-uri 'none'; form-action 'self'" });

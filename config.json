@@ -7,6 +7,11 @@
     "knowledge": "bf884084-6dc3-4e64-8b43-ff007aa6da09",
     "projects": "222bf6b6-4b63-47ea-87b9-d04c5debf2d4"
   },
+  "docs": [
+    { "id": "cleanup", "name": "CLEANUP", "dir": "../../knowledge-base/games/cleaning/decisions", "concept": "게임" },
+    { "id": "yomankeum", "name": "요만큼", "dir": "../yomankeum/docs/decisions", "concept": "웹 화면" },
+    { "id": "kb", "name": "지식베이스", "dir": "../../knowledge-base/decisions", "concept": "결정과 기록" }
+  ],
   "youtube": {
     "folders": ["data/inbox", "~/Downloads"]
   },

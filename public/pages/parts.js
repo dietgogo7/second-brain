@@ -1,5 +1,5 @@
 // 공통 부품 모음. 실제 부품 함수를 그대로 불러 보여 주므로 부품을 고치면 여기도 함께 바뀐다
-import { board, button, card, choices, empty, link, page, problem, progress, rows, stat, sub, tabs } from '../ui.js';
+import { board, button, card, choices, empty, link, page, problem, progress, rows, stat, sub, tabs, tag } from '../ui.js';
 
 const here = 'parts';
 
@@ -13,5 +13,6 @@ export default () => page({
     ${card({ w: 'w4', title: '문제', side: sub('problem'), body: problem({ title: '읽지 못했습니다', text: '무엇이 안 됐는지 적고 다시 할 수 있게 합니다.', action: button('다시 읽기', { ic: 'refresh' }) }).replace(' role="alert"', '') })}
     ${stat({ to: here, title: '숫자 카드', value: 24, text: 'stat' }).replace('card stat', 'card stat w4')}
     ${card({ w: 'w4', title: '진행 막대', side: sub('progress'), body: `${progress('예시', 7, 10)}<p class="sub">막대 옆에는 늘 숫자를 글로 적습니다.</p>` })}
+    ${card({ w: 'w4', title: '꼬리표', side: sub('tag'), body: `<div class="tags">${tag('꼬리표')}${tag('누르는 꼬리표', 'parts')}</div>` })}
     ${card({ w: 'w4', title: '입력', side: sub('field, input'), body: '<div class="field"><label for="sample">이름표</label><input class="input" id="sample" placeholder="예시 글"></div>' })}`),
 });

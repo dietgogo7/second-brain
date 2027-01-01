@@ -1,6 +1,6 @@
 # 세컨 브레인
 
-배운 것(Notion), 본 것(유튜브), 만드는 것(개발본부)을 한 화면에서 보는 개인용 로컬 앱이다. 원본은 Notion과 각 저장소에 그대로 두고 읽기만 한다.
+배운 것(Notion), 정한 것(GitHub의 결정 문서), 본 것(유튜브), 만드는 것(개발본부)을 한 화면에서 보는 개인용 로컬 앱이다. 원본은 Notion과 각 저장소에 그대로 두고 읽기만 한다.
 
 ## 실행
 
@@ -18,7 +18,17 @@ Node 22.13 이상이 필요하고 설치할 패키지는 없다.
 2. Knowledge와 Projects 데이터베이스에 그 연결을 추가한다.
 3. `.env.example`을 `.env`로 복사하고 `NOTION_TOKEN`을 채운 뒤 앱을 다시 켠다.
 
-토큰이 없으면 `data/knowledge.json`에 있는 사본을 보여 준다. 토큰이 있으면 한 시간마다 새로 읽는다.
+토큰이 없으면 `data/knowledge.json`에 있는 사본을 보여 준다. 토큰이 있으면 한 시간마다 새로 읽고, 본문은 글을 열 때 읽는다.
+
+## GitHub 결정 문서
+
+이 PC에 받아 둔 저장소에서 `YYYY-MM-DD-제목.md` 문서를 읽는다. 새로 받아 오지는 않으므로 최신으로 보려면 그 저장소에서 `git pull`을 한다. 저장소를 더하려면 `config.json`의 `docs`에 한 줄 넣는다.
+
+| 값 | 뜻 |
+|---|---|
+| `dir` | 이 폴더에서 본 문서 위치 |
+| `concept` | 제목에서 개념을 찾지 못한 문서를 둘 곳. `src/classify.mjs`의 이름 가운데 하나 |
+| `area` | `개인`(기본) 또는 `회사` |
 
 ## 유튜브 연결
 
@@ -30,11 +40,13 @@ Node 22.13 이상이 필요하고 설치할 패키지는 없다.
 |---|---|
 | `config.json` | 포트, 본부 위치, Notion 데이터베이스, 프로젝트의 그림과 관련 개념 |
 | `server.mjs` | 로컬 서버. `127.0.0.1`에서만 열린다 |
-| `src/notion.mjs` | Notion 읽기 |
+| `src/notion.mjs` | Notion 목록과 본문 읽기 |
+| `src/docs.mjs` | 저장소의 결정 문서 읽기 |
+| `src/knowledge.mjs` | 둘을 합쳐 지식 한 벌로 만든다 |
 | `src/classify.mjs`, `src/layout.mjs` | 제목으로 개념을 나누고 지도의 자리를 정한다 |
 | `src/studio.mjs` | 본부의 `scripts/brief.mjs --json`을 읽는다 |
 | `src/youtube/` | 테이크아웃 파일을 읽어 `data/youtube.db`에 적재한다. 앱, `npm run youtube`, 예약 작업이 같은 코드를 쓴다 |
-| `src/source.mjs` | 읽은 값을 `data/`에 보관하고 오래되면 뒤에서 새로 읽는다. 개발본부는 10분, Notion은 1시간 |
+| `src/source.mjs` | 읽은 값을 `data/`에 보관하고 오래되면 뒤에서 새로 읽는다. 개발본부와 결정 문서는 10분, Notion은 1시간 |
 | `public/app.js` | 주소로 화면을 고르고 상단 바와 클릭을 맡는다 |
 | `public/ui.js`, `public/css/` | 공통 부품과 모양. 규칙은 [docs/ui.md](docs/ui.md) |
 | `public/pages/` | 화면마다 파일 하나 |
