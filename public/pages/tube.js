@@ -1,7 +1,6 @@
 import { limit, store, tube } from '../store.js';
-import { board, card, day, empty, esc, more, outLink, page, rows, source, stat, sub, when } from '../ui.js';
+import { board, card, day, empty, esc, more, outLink, page, rows, source, stat, sub, tabs, videoRows, when } from '../ui.js';
 
-const length = s => s == null ? '' : s < 3600 ? `${Math.max(1, Math.round(s / 60))}분` : `${Math.floor(s / 3600)}시간 ${Math.round(s % 3600 / 60)}분`;
 const count = n => n.toLocaleString('ko-KR');
 const local = iso => { const d = new Date(iso); return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`; };
 
@@ -15,20 +14,30 @@ const begin = d => board(`${card({ w: d?.files.length ? 'w8' : '', title: '시�
     <p class="sub">키 없이 바로 해 보려면 받은 압축 파일을 다운로드 폴더에 두고 새로고침하세요.</p>
     <div class="actions">${outLink('Google 테이크아웃 열기', 'https://takeout.google.com/settings/takeout/custom/youtube', { kind: 'main' })}</div>` })}${d?.files.length ? files(d.files) : ''}`);
 
-// 날짜가 바뀌는 줄에 날짜를 적고, 그 아래에 그날 본 영상을 시각과 함께 둔다
-function watched(list) {
-  const days = Map.groupBy(list, w => local(w.at));
-  return [...days].map(([d, ws]) => `<section class="day"><h3>${day(d)}</h3>${rows(ws.map(w => ({
-    url: 'https://www.youtube.com/watch?v=' + w.id, title: w.title || '제목을 알 수 없는 영상',
-    meta: [w.channel, w.gone ? '볼 수 없음' : length(w.seconds)].filter(Boolean).join(', '),
-  })))}</section>`).join('');
+// 날짜가 바뀌는 줄에 날짜를 적고, 그 아래에 그날의 영상을 둔다
+const daily = (list, extra) => [...Map.groupBy(list, v => local(v.at))].map(([d, vs]) => `<section class="day"><h3>${d.slice(0, 4) === local(new Date()).slice(0, 4) ? '' : d.slice(0, 4) + '년 '}${day(d)}</h3>${videoRows(vs, extra)}</section>`).join('');
+
+// 남기려고 재생목록에 담은 영상
+function kept(d, on) {
+  const list = d.saved.filter(v => !on || v.list === on.id), key = 'tube/' + (on?.id ?? ''), name = Object.fromEntries(d.lists.map(l => [l.id, l.name]));
+  return board(`${card({ w: 'w8', title: on ? on.name : '담은 영상', side: sub(`${count(list.length)}개`), body: list.length ? daily(list.slice(0, limit(key)), on ? undefined : v => name[v.list]) + more(key, list.length) : empty({ title: '아직 없습니다', text: on?.problem ?? 'YouTube에서 이 재생목록에 영상을 담으면 한 시간 안에 나타납니다.' }) })}
+    ${card({ w: 'w4', title: '재생목록', body: `${rows(d.lists.map(l => ({ url: 'https://www.youtube.com/playlist?list=' + l.id, title: l.name, meta: l.problem ? '읽지 못함' : `${count(l.count)}개` })))}
+      ${d.lists.filter(l => l.problem).map(l => `<p class="sub bad">${esc(l.name)}: ${esc(l.problem)}</p>`).join('')}<p class="sub">YouTube에서 영상을 이 목록에 담으면 한 시간 안에 여기 나타나고, 목록에서 빼면 여기서도 빠집니다.</p>` })}`);
+}
+
+// 테이크아웃으로 받은 전체 시청 기록
+function watched(d) {
+  const key = 'tube/seen', { total, recent, channels } = d;
+  return `<div class="stats">${stat({ to: key, title: '본 기록', value: count(total.watches), text: `${local(total.first).replaceAll('-', '.')}부터` })}${stat({ to: key, title: '영상', value: count(total.videos), text: `정보를 채운 영상 ${count(total.detailed)}개` })}${stat({ to: key, title: '마지막 기록', value: day(local(total.last)), text: '다음 내보내기에서 이어집니다' })}</div>
+    ${board(`${card({ w: 'w8', title: '최근에 본 영상', side: sub(`최근 ${count(recent.length)}건`), body: daily(recent.slice(0, limit(key))) + more(key, recent.length) })}
+    <div class="w4 stack">${card({ title: '최근 석 달 동안 자주 본 채널', body: channels.length ? rows(channels.map(c => ({ url: 'https://www.youtube.com/results?search_query=' + encodeURIComponent(c.name), title: c.name, meta: `${c.count}번` }))) : empty({ title: '아직 없습니다', text: '최근 석 달 동안의 기록이 들어오면 나타납니다.' }) })}${files(d.files).replace(' w4', '')}</div>`)}`;
 }
 
 export default function youtube() {
-  const d = tube(), head = { title: '유튜브', text: '본 영상을 모아 두고 지식으로 옮깁니다', side: source('youtube') };
-  if (!d?.total.watches) return page({ ...head, body: begin(d) });
-  const key = 'tube', { total, recent, channels } = d;
-  return page({ ...head, body: `<div class="stats">${stat({ to: 'tube', title: '본 기록', value: count(total.watches), text: `${local(total.first).replaceAll('-', '.')}부터` })}${stat({ to: 'tube', title: '영상', value: count(total.videos), text: `정보를 채운 영상 ${count(total.detailed)}개` })}${stat({ to: 'tube', title: '마지막 기록', value: day(local(total.last)), text: '다음 내보내기에서 이어집니다' })}</div>
-    ${board(`${card({ w: 'w8', title: '최근에 본 영상', side: sub(`최근 ${count(recent.length)}건`), body: watched(recent.slice(0, limit(key))) + more(key, recent.length) })}
-    <div class="w4 stack">${card({ title: '최근 석 달 동안 자주 본 채널', body: channels.length ? rows(channels.map(c => ({ url: 'https://www.youtube.com/results?search_query=' + encodeURIComponent(c.name), title: c.name, meta: `${c.count}번` }))) : empty({ title: '아직 없습니다', text: '최근 석 달 동안의 기록이 들어오면 나타납니다.' }) })}${files(d.files).replace(' w4', '')}</div>`)}` });
+  const d = tube(), lists = d?.lists ?? [], on = lists.find(l => l.id === store.arg), seen = store.arg === 'seen' || !lists.length;
+  return page({
+    title: '유튜브', text: '남기려고 담은 영상과 본 기록을 모아 둡니다', side: source('youtube'),
+    tools: lists.length ? tabs('유튜브 보기', [{ to: 'tube', name: '담은 영상', count: d.saved.length }, ...lists.map(l => ({ to: 'tube/' + l.id, name: l.name })), { to: 'tube/seen', name: '본 기록' }], seen ? 'tube/seen' : on ? 'tube/' + on.id : 'tube') : '',
+    body: !seen ? kept(d, on) : d?.total.watches ? watched(d) : begin(d),
+  });
 }

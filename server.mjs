@@ -1,8 +1,9 @@
 import { createServer } from 'node:http';
 import { readFile } from 'node:fs/promises';
-import { existsSync, readFileSync } from 'node:fs';
+import { existsSync } from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { loadConfig } from './src/config.mjs';
 import { pullDocs, readDocs } from './src/docs.mjs';
 import { combine } from './src/knowledge.mjs';
 import { readNotion, readPage } from './src/notion.mjs';
@@ -10,10 +11,7 @@ import { source } from './src/source.mjs';
 import { coverPaths, readStudio } from './src/studio.mjs';
 import { youtubeConfig, youtubeSource } from './src/youtube/collect.mjs';
 
-const root = fileURLToPath(new URL('./', import.meta.url)), config = JSON.parse(readFileSync(path.join(root, 'config.json'), 'utf8'));
-// 공개하지 않을 저장소는 git에서 제외한 config.local.json에 적는다
-const localFile = path.join(root, 'config.local.json');
-if (existsSync(localFile)) config.docs.push(...JSON.parse(readFileSync(localFile, 'utf8')).docs ?? []);
+const root = fileURLToPath(new URL('./', import.meta.url)), config = loadConfig(root);
 const envFile = path.join(root, '.env');
 if (existsSync(envFile)) process.loadEnvFile(envFile);
 const types = { '.html': 'text/html; charset=utf-8', '.css': 'text/css; charset=utf-8', '.js': 'text/javascript; charset=utf-8', '.webp': 'image/webp', '.png': 'image/png', '.jpg': 'image/jpeg', '.svg': 'image/svg+xml', '.woff2': 'font/woff2' };

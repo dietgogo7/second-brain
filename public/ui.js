@@ -50,6 +50,12 @@ export const choices = (label, name, items, on) => `<div class="seg" role="group
 // url을 주면 바깥 주소를 새 창으로 연다
 export const rows = (items, on, two = false) => `<ul class="rows${two ? ' two' : ''}">${items.map(({ to, url, title, meta }) => `<li><a ${url ? `href="${web(url)}" target="_blank" rel="noopener"` : `href="${go(to)}"${current(on && to === on)}`}><span>${esc(title)}</span>${meta ? sub(meta) : ''}</a></li>`).join('')}</ul>`;
 export const tag = (text, to) => to ? `<a class="tag" href="${go(to)}">${esc(text)}</a>` : `<span class="tag">${esc(text)}</span>`;
+// 시간 길이와 YouTube 영상 한 줄
+export const length = s => s == null ? '' : s < 3600 ? `${Math.max(1, Math.round(s / 60))}분` : `${Math.floor(s / 3600)}시간 ${Math.round(s % 3600 / 60)}분`;
+export const videoRows = (list, extra = () => '') => rows(list.map(v => ({
+  url: 'https://www.youtube.com/watch?v=' + v.id, title: v.title || '제목을 알 수 없는 영상',
+  meta: [extra(v), v.channel, v.gone ? '볼 수 없음' : length(v.seconds)].filter(Boolean).join(', '),
+})));
 export const noteRows = (list, none = '이어진 지식이 아직 없습니다.') => list.length ? rows(list.map(n => ({ to: 'know/' + n.id, title: n.title, meta: n.git ? n.repo : day(n.date) })), 'know/' + store.arg) : `<p class="sub">${esc(none)}</p>`;
 export const workRows = (list, { none = '기다리는 일이 없습니다.', named = true, on = '', two = false } = {}) => list.length ? rows(list.map(t => ({ to: 'todo/' + t.key, title: t.title, meta: named ? project(t.project).name : '' })), 'todo/' + on, two) : `<p class="sub">${esc(none)}</p>`;
 export const more = (key, total) => total > limit(key) ? button(`${total - limit(key)}건 더 보기`, { kind: 'sm', data: `data-more="${esc(key)}"` }) : '';

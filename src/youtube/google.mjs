@@ -44,9 +44,28 @@ export const seconds = s => { const m = /^P(?:(\d+)D)?(?:T(?:(\d+)H)?(?:(\d+)M)?
 export async function videoDetails(ids, key, request = fetch) {
   const q = new URLSearchParams({ part: 'snippet,contentDetails', id: ids.join(), maxResults: '50', fields: 'items(id,snippet(title,channelTitle,publishedAt,description,tags,categoryId),contentDetails/duration)' });
   const r = await ask(request, `https://www.googleapis.com/youtube/v3/videos?${q}`, { headers: { 'X-Goog-Api-Key': key } });
-  if (!r.ok) {
-    const why = (await r.json().catch(() => null))?.error?.errors?.[0]?.reason;
-    throw new Error(/quota/i.test(why) ? '오늘 쓸 수 있는 YouTube API 한도를 다 썼습니다. 내일 이어서 읽습니다.' : [400, 403].includes(r.status) ? 'YouTube API 키를 쓸 수 없습니다. 키 값과 YouTube Data API v3 사용 설정, 키 제한을 확인하세요.' : `YouTube가 ${r.status}로 답했습니다.`);
-  }
+  if (!r.ok) throw await refusal(r);
   return ((await r.json()).items ?? []).map(({ id, snippet: s, contentDetails: c }) => ({ id, title: s.title, channel: s.channelTitle, published: s.publishedAt, about: s.description ?? '', tags: JSON.stringify(s.tags ?? []), category: s.categoryId ?? '', seconds: seconds(c?.duration) }));
+}
+
+async function refusal(r) {
+  const why = (await r.json().catch(() => null))?.error?.errors?.[0]?.reason;
+  return new Error(/quota/i.test(why) ? '오늘 쓸 수 있는 YouTube API 한도를 다 썼습니다. 내일 이어서 읽습니다.' : [400, 403].includes(r.status) ? 'YouTube API 키를 쓸 수 없습니다. 키 값과 YouTube Data API v3 사용 설정, 키 제한을 확인하세요.' : `YouTube가 ${r.status}로 답했습니다.`);
+}
+
+// 공개나 일부 공개인 재생목록의 영상과 담은 시각. 비공개 목록은 키만으로 읽을 수 없고 null을 돌려준다. 50개마다 한도 1을 쓴다
+export async function playlistVideos(id, key, request = fetch) {
+  const list = [];
+  let next = '';
+  do {
+    const q = new URLSearchParams({ part: 'snippet,contentDetails', playlistId: id, maxResults: '50', fields: 'nextPageToken,items(snippet(title,publishedAt,videoOwnerChannelTitle),contentDetails/videoId)', ...(next && { pageToken: next }) });
+    const r = await ask(request, `https://www.googleapis.com/youtube/v3/playlistItems?${q}`, { headers: { 'X-Goog-Api-Key': key } });
+    if (r.status === 404) return null;
+    if (!r.ok) throw await refusal(r);
+    const page = await r.json();
+    // 지워졌거나 비공개가 된 영상은 채널이 없고 제목 자리에 안내 문구가 온다
+    for (const { snippet: s, contentDetails: c } of page.items ?? []) list.push({ video: c.videoId, at: s.publishedAt, title: s.videoOwnerChannelTitle ? s.title : '', channel: s.videoOwnerChannelTitle ?? '' });
+    next = page.nextPageToken;
+  } while (next);
+  return list;
 }

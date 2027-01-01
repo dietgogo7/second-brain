@@ -16,6 +16,7 @@ export const project = id => projects().find(p => p.id === id);
 export const decisions = () => projects().flatMap(p => p.decisions);
 export const work = () => projects().flatMap(p => [...p.decisions, ...p.next]);
 export const tube = () => store.state.youtube.data;
+export const saved = () => tube()?.saved ?? [];
 export const feeds = ['knowledge', 'docs', 'studio', 'youtube'];
 // 개념이 많이 겹치고 날짜가 가까운 것부터
 export const near = (n, git, count = 4) => notes().filter(m => m !== n && !m.card && !!m.git === git)

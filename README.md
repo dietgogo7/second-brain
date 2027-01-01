@@ -45,6 +45,7 @@ Node 22.13 이상이 필요하고 설치할 패키지는 없다.
 | `config.json` | 포트, 본부 위치, Notion 데이터베이스, 프로젝트의 그림과 관련 개념 |
 | `server.mjs` | 로컬 서버. `127.0.0.1`에서만 열린다 |
 | `src/notion.mjs` | Notion 목록과 본문 읽기 |
+| `src/config.mjs` | `config.json`과 이 PC에만 두는 `config.local.json` 읽기 |
 | `src/docs.mjs` | 저장소의 결정 문서 읽기 |
 | `src/knowledge.mjs` | 둘을 합쳐 지식 한 벌로 만든다 |
 | `src/classify.mjs`, `src/layout.mjs` | 제목으로 개념을 나누고 지도의 자리를 정한다 |

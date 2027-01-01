@@ -79,6 +79,8 @@ a.proj:hover { background: var(--soft); }
 @media (max-width: 48rem) {
   .mapbox, .fill .mapbox { flex-basis: 24rem; }
   .map text { font-size: 40px; }
+  .day .rows a { grid-template-columns: minmax(0, 1fr); gap: 0; }
+  .day .rows .sub { white-space: normal; }
   .team img { height: 5rem; }
   .reader { padding: var(--sp-4); }
   .reader-head h2 { font-size: 1.5rem; }
@@ -91,5 +93,5 @@ a.proj:hover { background: var(--soft); }
 .day h3 { font-size: var(--text-m); }
 .files { display: grid; gap: var(--sp-3); }
 .files li { display: grid; gap: var(--sp-1); }
-.files .bad { color: var(--warn); }
+.files .bad, .card .sub.bad { color: var(--warn); }
 .stack { display: grid; gap: var(--sp-4); align-content: start; }

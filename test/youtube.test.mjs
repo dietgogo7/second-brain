@@ -45,8 +45,8 @@ test('영상만 남기고 광고, 게시물, 시각이 없는 줄을 뺀다', ()
 test('PC 폴더의 압축 파일을 적재하고, 겹치는 기록은 늘리지 않는다', async t => {
   const { inbox, options } = place(t);
   writeFileSync(path.join(inbox, 'takeout-1.zip'), zip({ 'Takeout/archive_browser.html': '<p>', [HISTORY.normalize('NFD')]: JSON.stringify(sample) }));
-  assert.deepEqual(await collect(options), { files: 1, added: 2, detailed: 0, error: null });
-  assert.deepEqual(await collect(options), { files: 0, added: 0, detailed: 0, error: null });
+  assert.deepEqual(await collect(options), { files: 1, added: 2, saved: 0, detailed: 0, error: null });
+  assert.deepEqual(await collect(options), { files: 0, added: 0, saved: 0, detailed: 0, error: null });
   writeFileSync(path.join(inbox, 'takeout-2.zip'), zip({ [HISTORY]: JSON.stringify([...sample, seen(A, 'Watched 첫 영상', '2026-12-31T00:00:00Z')]) }));
   assert.equal((await collect(options)).added, 1);
   const s = look(options);
@@ -90,7 +90,7 @@ test('공유받은 Drive 파일에서 필요한 자리만 읽고, 끊기면 다�
   };
   assert.match((await collect(options)).error, /500/);
   down = false;
-  assert.deepEqual(await collect(options), { files: 1, added: 2, detailed: 0, error: null });
+  assert.deepEqual(await collect(options), { files: 1, added: 2, saved: 0, detailed: 0, error: null });
   assert.ok(methods.every(m => m === 'POST oauth2.googleapis.com' || m.startsWith('GET')));
 });
 
@@ -114,4 +114,28 @@ test('앱은 적재 전에도 열리고 마지막 적재의 문제를 보여 준
   await s.refresh();
   assert.match(s.view().error, /서비스 계정 키가 아닙니다/);
   assert.equal(youtubeConfig({ youtube: { folders: ['~/Downloads'] } }, '.', {}).folders[0], path.join(os.homedir(), 'Downloads'));
+});
+
+test('재생목록을 YouTube에 있는 그대로 맞추고, 못 읽은 목록은 이유를 남긴다', async t => {
+  const { options } = place(t), asked = [], item = (id, at, title, who) => ({ snippet: { title, publishedAt: at, videoOwnerChannelTitle: who }, contentDetails: { videoId: id } });
+  let first = { items: [item(A, '2026-12-30T00:00:00Z', '하나', '채널')], nextPageToken: 'n' };
+  Object.assign(options, { apiKey: 'k', playlists: [{ id: 'P', name: '지식' }, { id: 'X', name: '비공개' }], request: async url => {
+    const u = new URL(url), list = u.searchParams.get('playlistId'); asked.push(u.pathname);
+    if (!list) return json({ items: u.searchParams.get('id').split(',').filter(id => id === A).map(id => ({ id, snippet: { title: '하나', channelTitle: '채널', publishedAt: '2026-12-01T00:00:00Z' }, contentDetails: { duration: 'PT5M' } })) });
+    if (list === 'X') return json({}, 404);
+    return json(u.searchParams.get('pageToken') ? { items: [item(B, '2026-12-31T00:00:00Z', 'Private video')] } : first);
+  } });
+  assert.deepEqual(await collect(options), { files: 0, added: 0, saved: 2, detailed: 1, error: null });
+  let s = look(options);
+  assert.deepEqual(s.saved.map(v => [v.id, v.title, v.seconds, v.gone]), [[B, '', null, 1], [A, '하나', 300, 0]]);
+  assert.deepEqual(s.lists.map(l => [l.name, l.count, !!l.problem]), [['지식', 2, false], ['비공개', 0, true]]);
+  // 목록에서 뺀 영상과 설정에서 뺀 목록은 사라진다
+  first = { items: [item(C, '2026-12-31T00:00:00Z', '셋', '채널')] }; options.playlists = [{ id: 'P', name: '지식' }];
+  await collect(options); s = look(options);
+  assert.deepEqual([s.saved.map(v => v.id), s.lists.length], [[C], 1]);
+  // 앱은 한 시간이 지났을 때만 스스로 다시 읽는다
+  const app = youtubeSource(options), before = asked.length;
+  app.view(); assert.equal(app.view().busy, false);
+  mock.timers.tick(3600_001); app.view(); assert.equal(app.view().busy, true);
+  await app.refresh(); assert.ok(asked.length > before);
 });

@@ -14,7 +14,9 @@ export function openHistory(file) {
     CREATE TABLE IF NOT EXISTS watches (video TEXT NOT NULL REFERENCES videos(id), at TEXT NOT NULL, product TEXT NOT NULL, PRIMARY KEY (video, at)) WITHOUT ROWID;
     CREATE INDEX IF NOT EXISTS watches_at ON watches(at);
     CREATE TABLE IF NOT EXISTS files (key TEXT PRIMARY KEY, name TEXT NOT NULL, read_at TEXT NOT NULL, rows INTEGER NOT NULL DEFAULT 0, added INTEGER NOT NULL DEFAULT 0, problem TEXT);
-    CREATE TABLE IF NOT EXISTS runs (id INTEGER PRIMARY KEY, at TEXT NOT NULL, files INTEGER NOT NULL, added INTEGER NOT NULL, detailed INTEGER NOT NULL, error TEXT);`);
+    CREATE TABLE IF NOT EXISTS runs (id INTEGER PRIMARY KEY, at TEXT NOT NULL, files INTEGER NOT NULL, added INTEGER NOT NULL, detailed INTEGER NOT NULL, error TEXT);
+    CREATE TABLE IF NOT EXISTS lists (id TEXT PRIMARY KEY, name TEXT NOT NULL, spot INTEGER NOT NULL, problem TEXT);
+    CREATE TABLE IF NOT EXISTS saved (list TEXT NOT NULL REFERENCES lists(id), video TEXT NOT NULL REFERENCES videos(id), at TEXT NOT NULL, PRIMARY KEY (list, video)) WITHOUT ROWID;`);
   const q = sql => db.prepare(sql), now = () => new Date().toISOString();
   const all = fn => { db.exec('BEGIN IMMEDIATE'); try { const r = fn(); db.exec('COMMIT'); return r; } catch (e) { db.exec('ROLLBACK'); throw e; } };
   const putVideo = q(`INSERT INTO videos (id, title, channel, channel_url) VALUES (?, ?, ?, ?) ON CONFLICT(id) DO UPDATE SET
@@ -33,11 +35,21 @@ export function openHistory(file) {
       return added;
     }),
     reject: (file, problem) => { putFile.run(file.key, file.name, now(), 0, 0, problem); },
-    // 최근 1년에 본 영상만, 마지막에 본 것부터 채운다. 그보다 오래된 영상의 정보는 기한이 지나면 지운다
+    // 재생목록은 YouTube에 있는 그대로 맞춘다. 목록에서 뺀 영상은 여기서도 빠진다
+    lists: list => all(() => {
+      const ids = JSON.stringify(list.map(l => l.id));
+      q('DELETE FROM saved WHERE list NOT IN (SELECT value FROM json_each(?))').run(ids); q('DELETE FROM lists WHERE id NOT IN (SELECT value FROM json_each(?))').run(ids);
+      list.forEach((l, i) => q('INSERT INTO lists (id, name, spot) VALUES (?, ?, ?) ON CONFLICT(id) DO UPDATE SET name = excluded.name, spot = excluded.spot').run(l.id, l.name, i));
+    }),
+    save: (id, videos, problem = null) => all(() => {
+      q('DELETE FROM saved WHERE list = ?').run(id); q('UPDATE lists SET problem = ? WHERE id = ?').run(problem, id);
+      for (const v of videos) { putVideo.run(v.video, v.title, v.channel, ''); q('INSERT OR IGNORE INTO saved (list, video, at) VALUES (?, ?, ?)').run(id, v.video, v.at); }
+    }),
+    // 재생목록의 영상과 최근 1년에 본 영상만, 마지막에 본 것부터 채운다. 그보다 오래된 영상의 정보는 기한이 지나면 지운다
     stale(limit) {
       const old = new Date(Date.now() - KEEP_DAYS * 86400_000).toISOString(), year = new Date(Date.now() - 365 * 86400_000).toISOString(), seen = "SELECT video FROM watches WHERE product = 'youtube' AND at >= ?";
-      q(`UPDATE videos SET published = NULL, about = NULL, tags = NULL, category = NULL, seconds = NULL, checked = NULL WHERE checked < ? AND id NOT IN (${seen})`).run(old, year);
-      return q(`SELECT v.id FROM (SELECT video, max(at) last FROM watches WHERE product = 'youtube' AND at >= ? GROUP BY video) w JOIN videos v ON v.id = w.video WHERE v.checked IS NULL OR v.checked < ? ORDER BY w.last DESC LIMIT ?`).all(year, old, limit).map(r => r.id);
+      q(`UPDATE videos SET published = NULL, about = NULL, tags = NULL, category = NULL, seconds = NULL, checked = NULL WHERE checked < ? AND id NOT IN (${seen}) AND id NOT IN (SELECT video FROM saved)`).run(old, year);
+      return q(`SELECT v.id FROM (SELECT video, max(at) last FROM (SELECT video, at FROM watches WHERE product = 'youtube' AND at >= ? UNION ALL SELECT video, '9' FROM saved) GROUP BY video) w JOIN videos v ON v.id = w.video WHERE v.checked IS NULL OR v.checked < ? ORDER BY w.last DESC LIMIT ?`).all(year, old, limit).map(r => r.id);
     },
     describe: (ids, found) => all(() => {
       const at = now(), have = new Set(found.map(v => v.id));
@@ -57,6 +69,8 @@ export function openHistory(file) {
         total: { ...q("SELECT count(*) watches, count(DISTINCT video) videos, min(at) first, max(at) last FROM watches WHERE product = 'youtube'").get(), detailed: q('SELECT count(*) n FROM videos WHERE seconds IS NOT NULL').get().n },
         recent: q("SELECT w.video id, w.at, v.title, v.channel, v.seconds, v.gone FROM watches w JOIN videos v ON v.id = w.video WHERE w.product = 'youtube' ORDER BY w.at DESC LIMIT ?").all(recent).map(r => ({ ...r })),
         channels: q("SELECT v.channel name, count(*) count FROM watches w JOIN videos v ON v.id = w.video WHERE w.product = 'youtube' AND v.channel <> '' AND w.at >= ? GROUP BY v.channel ORDER BY count DESC, name LIMIT 10").all(since).map(r => ({ ...r })),
+        lists: q('SELECT id, name, problem, (SELECT count(*) FROM saved WHERE list = lists.id) count FROM lists ORDER BY spot').all().map(r => ({ ...r })),
+        saved: q('SELECT s.video id, s.list, s.at, v.title, v.channel, v.seconds, v.gone FROM saved s JOIN videos v ON v.id = s.video ORDER BY s.at DESC, s.video').all().map(r => ({ ...r })),
         files: q('SELECT name, read_at, rows, added, problem FROM files ORDER BY read_at DESC LIMIT 6').all().map(r => ({ ...r })),
       };
     },
