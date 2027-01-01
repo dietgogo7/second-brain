@@ -6,6 +6,7 @@ import home from './pages/home.js';
 import know, { filter, reading } from './pages/know.js';
 import dev from './pages/dev.js';
 import todo from './pages/todo.js';
+import ai from './pages/ai.js';
 import log from './pages/log.js';
 import tube from './pages/tube.js';
 import folio from './pages/folio.js';
@@ -13,9 +14,9 @@ import link from './pages/link.js';
 import find from './pages/find.js';
 import parts from './pages/parts.js';
 
-const pages = { home, know, dev, todo, log, tube, folio, link, find, parts };
+const pages = { home, know, dev, todo, ai, log, tube, folio, link, find, parts };
 // 상단 메뉴. 새 공간은 여기와 pages에 한 줄씩 더한다
-const spaces = [['home', '홈'], ['know', '지식'], ['dev', '개발본부'], ['log', '개발 이력'], ['tube', '유튜브'], ['folio', '포트폴리오']];
+const spaces = [['home', '홈'], ['know', '지식'], ['dev', '개발본부'], ['ai', 'AI 활용'], ['log', '개발 이력'], ['tube', '유튜브'], ['folio', '포트폴리오']];
 const open = ['know', 'log', 'find']; // 손님이 볼 수 있는 화면
 const within = { todo: 'dev', parts: 'link' };
 
@@ -100,7 +101,7 @@ async function load() {
   try {
     const response = await fetch('/api/state');
     if (!response.ok) throw new Error();
-    const next = await response.json(), mark = JSON.stringify(feeds.map(id => next[id]).map(s => [s?.data?.at, s?.busy, s?.error, s?.ready, s?.notice, s?.data?.jobs])), first = !store.state;
+    const next = await response.json(), mark = JSON.stringify([...feeds, 'ai'].map(id => next[id]).map(s => [s?.data?.at, s?.busy, s?.error, s?.ready, s?.notice, s?.data?.jobs])), first = !store.state;
     store.state = next;
     // 글을 쓰는 중이면 화면을 갈아 끼우지 않는다
     if (first) { stamp = mark; route(); } else if (mark !== stamp && !document.activeElement?.matches('input:not([type=checkbox]), textarea, select') && !document.getElementById('say')?.value && !drafting()) { stamp = mark; store.texts = {}; const y = scrollY; render(); scrollTo(0, y); }
@@ -157,7 +158,10 @@ const actions = {
   async copy(answer) {
     const t = picked(), say = document.getElementById('say'), mine = [answer, say?.value.trim()].filter(Boolean).join('. ');
     if (t.kind === '결정' && !mine) { toast('덧붙일 말을 먼저 적어 주세요.'); say.focus(); return; }
-    try { await navigator.clipboard.writeText(t.prompt + mine); toast('복사했습니다. Claude Code나 Codex에 붙여 넣으세요.'); } catch { toast('복사하지 못했습니다. 브라우저의 클립보드 권한을 확인하세요.'); }
+    actions.clip(t.prompt + mine);
+  },
+  async clip(text) {
+    try { await navigator.clipboard.writeText(text); toast('복사했습니다. Claude Code나 Codex에 붙여 넣으세요.'); } catch { toast('복사하지 못했습니다. 브라우저의 클립보드 권한을 확인하세요.'); }
   },
 };
 

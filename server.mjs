@@ -4,6 +4,7 @@ import { existsSync } from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { accessGate } from './src/access.mjs';
+import { aiSource } from './src/ai.mjs';
 import { loadConfig } from './src/config.mjs';
 import { devlogSource } from './src/devlog/devlog.mjs';
 import { readRepos } from './src/devlog/repos.mjs';
@@ -37,6 +38,7 @@ export function defaultSources() {
     videos: { ...videos, view: () => ({ ...videos.view(), ...told }) },
     studio: source({ file: data('studio.json'), maxAge: 10 * minute, read: () => readStudio(config, root) }),
     youtube: youtubeSource(youtube),
+    ai: aiSource(path.join(root, 'content/ai.json')),
   };
 }
 

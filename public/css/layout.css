@@ -43,6 +43,7 @@
   .fill .scroll { overflow-y: auto; scrollbar-width: thin; scrollbar-color: var(--line) transparent; }
 }
 @media (max-width: 75rem) {
+  .nav a { padding-inline: var(--sp-3); }
   .board > .w3, .board > .w4 { grid-column: span 6; }
   .board > .w8 { grid-column: span 12; }
   .split { grid-template-columns: minmax(0, 1fr); }

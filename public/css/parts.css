@@ -70,6 +70,13 @@
 .tags { display: flex; flex-wrap: wrap; gap: var(--sp-2); }
 .tag { padding: .125rem var(--sp-3); border-radius: var(--r-full); background: var(--soft); font-size: var(--text-s); white-space: nowrap; }
 a.tag:hover { background: var(--line); }
+
+/* 기술 아이콘: 기본, 큰(big) */
+.logo { width: 1.75rem; height: 1.75rem; flex: none; }
+.logo.line { fill: none; stroke: currentColor; stroke-width: 1.75; stroke-linecap: round; stroke-linejoin: round; color: var(--ink-2); }
+.chip { display: grid; place-items: center; width: 3.5rem; height: 3.5rem; flex: none; border-radius: var(--r-inner); background: var(--soft); }
+.chip.big { width: 4.5rem; height: 4.5rem; }
+.chip.big .logo { width: 2.5rem; height: 2.5rem; }
 .sources { display: flex; flex-wrap: wrap; justify-content: flex-end; gap: var(--sp-1) var(--sp-6); }
 
 /* 상태: 비어 있음, 읽는 중, 문제 */

@@ -138,3 +138,38 @@ a.proj:hover { background: var(--soft); }
 .files .bad, .card .sub.bad { color: var(--warn); }
 .stack { display: grid; gap: var(--sp-4); align-content: start; }
 @media (max-width: 48rem) { .rows.videos a { grid-template-columns: 6.5rem minmax(0, 1fr); gap: var(--sp-3); } .rows.picking .pick { width: 2.25rem; min-height: 4.5rem; } .picking .state-line { padding-left: var(--sp-3); } }
+
+/* AI 활용 */
+.who { display: inline-flex; align-items: center; gap: var(--sp-2); }
+.who [role] { display: inline-flex; }
+.who .logo { width: 1.125rem; height: 1.125rem; }
+.rows.jobs a { grid-template-columns: auto minmax(0, 1fr) auto; align-items: center; gap: var(--sp-3); min-height: var(--control); }
+.jobs a > .icon { width: 1.25rem; height: 1.25rem; stroke-width: 1.75; color: var(--ink-2); }
+.recipe { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--sp-6) var(--sp-8); align-items: start; }
+.recipe > :is(header, .full) { grid-column: 1 / -1; }
+.recipe > header { display: flex; align-items: center; gap: var(--sp-4); }
+.recipe > header > div { flex: 1; min-width: 0; }
+.recipe .chip .icon { width: 2.5rem; height: 2.5rem; stroke-width: 1.5; color: var(--ink-2); }
+.recipe h2 { font-size: 1.625rem; line-height: 1.35; letter-spacing: -.02em; }
+.recipe .group { justify-items: stretch; }
+.recipe .group > .rows { width: auto; }
+.recipe :is(ol, .dots) { display: grid; gap: var(--sp-2); padding-left: var(--sp-5); }
+.recipe .dots { list-style: disc; }
+.recipe li::marker { color: var(--ink-2); }
+.says { display: grid; gap: var(--sp-2); }
+.says li { display: flex; align-items: center; justify-content: space-between; gap: var(--sp-4); padding: var(--sp-2) var(--sp-2) var(--sp-2) var(--sp-4); border-radius: var(--r-inner); background: var(--soft); }
+.says .btn { background: var(--line); }
+.says .btn:hover { background: var(--ink); color: var(--bg); }
+.picks { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 15rem), 1fr)); gap: var(--sp-6) var(--sp-8); }
+.picks > div { display: grid; align-content: start; }
+.picks b { font-size: var(--text-l); font-weight: 600; }
+.picks a { text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: .25em; }
+.picks a:hover { text-decoration-thickness: 2px; }
+.picks p { color: var(--ink-2); }
+.recipe > .actions { justify-content: space-between; }
+@media (max-width: 48rem) {
+  .recipe { grid-template-columns: minmax(0, 1fr); }
+  .recipe > * { grid-column: 1; }
+  .recipe h2 { font-size: 1.375rem; }
+  .says li { align-items: flex-start; }
+}
