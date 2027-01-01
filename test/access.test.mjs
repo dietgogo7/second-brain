@@ -54,7 +54,7 @@ test('외부 주소는 로그인해야 열리고 손님은 공개할 것만 본�
   assert.equal(seen.status, 200); assert.equal(seen.cache, 'private, no-store');
   assert.ok(!/SECRET|비밀/.test(seen.text), seen.text);
   assert.deepEqual([v.guest, v.knowledge.data.notes.map(n => n.id).sort(), v.knowledge.data.projects.map(p => p.id), v.devlog.data.tech.map(x => [x.name, x.uses.length, x.notes])], [true, ['doc', 'mine'], ['p1'], [['T', 1, ['mine']]]]);
-  assert.deepEqual(await Promise.all(['/', '/api/note/mine', '/api/note/doc', '/api/note/SECRET-work', '/api/note/SECRET-blank', '/api/note/SECRET-doc', '/api/note/yt-SECRET', '/cover/p', '/portfolio/'].map(p => status(p, guest))), [200, 200, 200, 404, 404, 404, 404, 404, 404]);
+  assert.deepEqual(await Promise.all(['/', '/api/note/mine', '/api/note/doc', '/api/note/SECRET-work', '/api/note/SECRET-blank', '/api/note/SECRET-doc', '/api/note/yt-SECRET', '/cover/p', '/portfolio/', '/lab/a/'].map(p => status(p, guest))), [200, 200, 200, 404, 404, 404, 404, 404, 404, 404]);
 
   // 포트폴리오만 공개하면 그 폴더만 열리고 나머지는 그대로 막힌다
   const shown = createApp({ sources, portfolio: 'public', port: 18132, gate: accessGate({ ...access, open: ['portfolio'] }, { request }) });

@@ -8,15 +8,16 @@ import dev from './pages/dev.js';
 import todo from './pages/todo.js';
 import ai from './pages/ai.js';
 import log from './pages/log.js';
+import lab from './pages/lab.js';
 import tube from './pages/tube.js';
 import folio from './pages/folio.js';
 import link from './pages/link.js';
 import find from './pages/find.js';
 import parts from './pages/parts.js';
 
-const pages = { home, know, dev, todo, ai, log, tube, folio, link, find, parts };
+const pages = { home, know, dev, todo, ai, log, lab, tube, folio, link, find, parts };
 // 상단 메뉴. 새 공간은 여기와 pages에 한 줄씩 더한다
-const spaces = [['home', '홈'], ['know', '지식'], ['dev', '개발본부'], ['ai', 'AI 활용'], ['log', '개발 이력'], ['tube', '유튜브'], ['folio', '포트폴리오']];
+const spaces = [['home', '홈'], ['know', '지식'], ['dev', '개발본부'], ['ai', 'AI 활용'], ['log', '개발 이력'], ['lab', 'AI 실험실'], ['tube', '유튜브'], ['folio', '포트폴리오']];
 const open = ['know', 'log', 'find']; // 손님이 볼 수 있는 화면
 const within = { todo: 'dev', parts: 'link' };
 
@@ -40,6 +41,9 @@ function top() {
     <nav class="nav" aria-label="주 메뉴">${spaces.filter(([id]) => !guest() || open.includes(id)).map(([id, name]) => `<a href="${go(id)}"${cur(id)}>${name}${id === 'dev' && n ? `<b aria-label="답할 일 ${n}개">${n}</b>` : ''}</a>`).join('')}</nav>
     <form class="search" role="search">${icon('search')}<input class="input" name="q" type="search" placeholder="${guest() ? '지식에서 찾기' : '지식과 개발본부에서 찾기'}" aria-label="전체 검색" aria-keyshortcuts="/" autocomplete="off" value="${store.view === 'find' ? esc(store.arg) : ''}"><kbd aria-hidden="true">/</kbd></form>
     ${guest() ? '' : `<a class="btn quiet" href="${go('link')}"${cur('link')} aria-label="${bad ? '연결 확인' : '연결'}">${icon(bad ? 'alert' : 'link')}<span>${bad ? '연결 확인' : '연결'}</span></a>`}`;
+  // 좁은 화면에서는 메뉴가 옆으로 길어서, 지금 메뉴가 보이는 자리로 옮긴다
+  const nav = $top.querySelector('.nav'), now = nav.querySelector('[aria-current]');
+  if (now) nav.scrollLeft = now.offsetLeft - nav.offsetLeft - (nav.clientWidth - now.offsetWidth) / 2;
 }
 
 function drawMap() {
@@ -158,6 +162,7 @@ const actions = {
   more(key) { const from = limit(key); showMore(key); render(); $main.querySelectorAll(`[data-keep] .rows a, .w8 .rows a`)[from]?.focus(); },
   scope(value) { store.scope = value; try { localStorage.setItem('scope', value); } catch {} render(); $main.querySelector(`[data-scope="${value}"]`)?.focus(); },
   kind(value) { store.kind = value; render(); $main.querySelector(`.seg [data-kind="${value}"]`)?.focus(); },
+  labkind(value) { store.labKind = value; render(); $main.querySelector(`[data-labkind="${value}"]`)?.focus(); },
   reread() { delete store.texts[store.arg]; render(); },
   async refresh(name, button) {
     button.disabled = true;

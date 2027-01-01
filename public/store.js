@@ -1,7 +1,7 @@
 // 앱이 들고 있는 값과, 화면들이 함께 쓰는 계산
 export const PAGE = 30;
 export const small = matchMedia('(max-width: 48rem)');
-export const store = { state: null, view: 'home', arg: '', scope: '전체', kind: '전체', texts: {}, listRoute: 'know', limits: {}, picks: new Set(), editing: '', sure: '' };
+export const store = { state: null, view: 'home', arg: '', scope: '전체', kind: '전체', labKind: '전체', texts: {}, listRoute: 'know', limits: {}, picks: new Set(), editing: '', sure: '' };
 try { store.scope = localStorage.getItem('scope') || '전체'; } catch {}
 
 // 외부에서 들어온 손님은 보기만 한다. 서버도 같은 기준으로 막는다

@@ -195,3 +195,36 @@ a.proj:hover { background: var(--soft); }
   .recipe h2 { font-size: 1.375rem; }
   .says li { align-items: flex-start; }
 }
+
+/* AI 실험실 */
+.lab-days { display: grid; gap: var(--sp-8); margin: 0; padding: 0; list-style: none; }
+.lab-days > li { display: grid; grid-template-columns: 8rem minmax(0, 1fr); gap: var(--sp-6); }
+.lab-day { position: sticky; top: calc(var(--bar) + var(--sp-2)); align-self: start; }
+.lab-day h2 { font-size: var(--text-l); }
+.exps { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: var(--sp-4); }
+.exp { grid-column: span 2; }
+.exp.half { grid-column: span 3; }
+.exp.big { grid-column: 1 / -1; }
+.exp > a { display: grid; grid-template-rows: auto 1fr; height: 100%; overflow: hidden; border-radius: var(--r-card); background: var(--card); }
+.exp > a:hover { background: var(--soft); }
+.exp > a:hover .tag { background: var(--line); }
+.frame { display: grid; place-items: center; aspect-ratio: 16 / 10; overflow: hidden; background: var(--soft); }
+.frame img { width: 100%; height: 100%; object-fit: cover; object-position: top; }
+.what { display: grid; align-content: start; gap: var(--sp-1); padding: var(--sp-4) var(--sp-5) var(--sp-5); }
+.what b { font-size: var(--text-l); font-weight: 600; line-height: 1.4; }
+.what .tags { margin-top: var(--sp-3); }
+.exp.big > a { grid-template: auto / minmax(0, 1fr) minmax(0, 1fr); }
+.exp.big .what { align-content: center; padding: var(--sp-8); }
+.exp.big b { font-size: var(--text-xl); line-height: 1.25; }
+@media (max-width: 75rem) {
+  .exp { grid-column: span 3; }
+  .exps:has(.big) > :last-child:nth-child(even), .exps:not(:has(.big)) > :last-child:nth-child(odd) { grid-column: 1 / -1; }
+}
+@media (max-width: 48rem) {
+  .lab-days > li { grid-template-columns: minmax(0, 1fr); gap: var(--sp-3); }
+  .lab-day { position: static; }
+  .exps > .exp { grid-column: 1 / -1; }
+  .exp.big > a { grid-template: auto 1fr / minmax(0, 1fr); }
+  .exp.big .what { padding: var(--sp-4) var(--sp-5) var(--sp-5); }
+  .exp.big b { font-size: var(--text-l); }
+}

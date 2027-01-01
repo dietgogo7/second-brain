@@ -10,6 +10,7 @@ import { devlogSource } from './src/devlog/devlog.mjs';
 import { readRepos } from './src/devlog/repos.mjs';
 import { pullDocs, readDocs } from './src/docs.mjs';
 import { guestView } from './src/guest.mjs';
+import { labSource } from './src/lab.mjs';
 import { combine } from './src/knowledge.mjs';
 import { readNotion, readPage } from './src/notion.mjs';
 import { source } from './src/source.mjs';
@@ -22,7 +23,9 @@ import { summarySource } from './src/youtube/summary.mjs';
 const root = fileURLToPath(new URL('./', import.meta.url)), config = loadConfig(root);
 const envFile = path.join(root, '.env');
 if (existsSync(envFile)) process.loadEnvFile(envFile);
-const types = { '.html': 'text/html; charset=utf-8', '.css': 'text/css; charset=utf-8', '.js': 'text/javascript; charset=utf-8', '.webp': 'image/webp', '.png': 'image/png', '.jpg': 'image/jpeg', '.svg': 'image/svg+xml', '.woff2': 'font/woff2' };
+const types = { '.html': 'text/html; charset=utf-8', '.css': 'text/css; charset=utf-8', '.js': 'text/javascript; charset=utf-8', '.webp': 'image/webp', '.png': 'image/png', '.jpg': 'image/jpeg', '.svg': 'image/svg+xml', '.woff2': 'font/woff2', '.mp4': 'video/mp4', '.mp3': 'audio/mpeg' };
+// 실험실의 작업물은 한 파일에 스크립트를 담는 일이 많아 앱보다 느슨하게 둔다. 대신 앱의 API와 바깥으로는 요청을 보내지 못한다
+const labRule = "default-src 'self' 'unsafe-inline' data: blob:; script-src 'self' 'unsafe-inline' 'unsafe-eval' blob:; connect-src data: blob:; frame-src 'none'; object-src 'none'; frame-ancestors 'none'; base-uri 'none'; form-action 'none'";
 const minute = 60_000;
 
 export function defaultSources() {
@@ -39,6 +42,7 @@ export function defaultSources() {
     studio: source({ file: data('studio.json'), maxAge: 10 * minute, read: () => readStudio(config, root) }),
     youtube: youtubeSource(youtube),
     ai: aiSource(path.join(root, 'content/ai.json')),
+    lab: labSource(data('lab')),
   };
 }
 
@@ -117,9 +121,13 @@ export function createApp({ sources, pageOf = pageReader(), covers = {}, portfol
         if (!note || (!who.owner && !guests.shown(note))) return json(404, { error: '이 지식은 목록에 없습니다.' });
         try { return json(200, { sections: doc ? doc.sections : await pageOf(note) }); } catch (e) { return json(e.status ?? 502, { error: e.message }); }
       }
-      if (!who.owner && /^\/(cover|portfolio)\//.test(name)) return json(404, { error: '없는 주소입니다.' });
+      if (!who.owner && /^\/(cover|portfolio|lab)\//.test(name)) return json(404, { error: '없는 주소입니다.' });
       if (name.startsWith('/cover/')) { const cover = covers[name.slice(7)]; return cover ? file(path.dirname(cover), path.basename(cover)) : json(404, { error: '그림이 없습니다.' }); }
       if (name.startsWith('/portfolio/') && portfolio) return file(portfolio, name.slice(11) || 'index.html');
+      if (name.startsWith('/lab/') && sources.lab) {
+        const [id, ...rest] = name.slice(5).split('/'), dir = sources.lab.folder(id);
+        return dir && rest.length ? file(dir, rest.join('/') || 'index.html', { 'Content-Security-Policy': labRule }) : json(404, { error: '없는 주소입니다.' });
+      }
       return file(pub, name === '/' ? 'index.html' : name.slice(1), { 'Content-Security-Policy': "default-src 'self'; img-src 'self' data: https://i.ytimg.com; frame-ancestors 'none'; base-uri 'none'; form-action 'self'" });
     } catch (e) { if (!response.headersSent) json(e instanceof URIError ? 400 : 500, { error: '요청을 처리하지 못했습니다.' }); if (!(e instanceof URIError)) console.error(e); }
   });
