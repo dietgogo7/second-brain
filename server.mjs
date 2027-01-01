@@ -14,6 +14,7 @@ import { labSource } from './src/lab.mjs';
 import { combine } from './src/knowledge.mjs';
 import { readNotion, readPage } from './src/notion.mjs';
 import { source } from './src/source.mjs';
+import { startClock } from './src/clock.mjs';
 import { codexAsk } from './src/codex.mjs';
 import { geminiWatch } from './src/gemini.mjs';
 import { coverPaths, readStudio } from './src/studio.mjs';
@@ -142,5 +143,5 @@ if (process.argv[1] && path.resolve(process.argv[1]) === fileURLToPath(import.me
   const sources = defaultSources(), app = createApp({ sources, covers, portfolio: existsSync(portfolio) ? portfolio : null, port, gate });
   app.on('error', e => { console.error(e.code === 'EADDRINUSE' ? `${port} 포트를 이미 쓰고 있습니다. 앱이 켜져 있는지 확인하세요.` : e); process.exit(1); });
   // 저장소 설정을 고치고 다시 켰을 때 바로 보이도록 문서는 켤 때마다 읽는다
-  app.listen(port, '127.0.0.1', () => { sources.docs.refresh(); sources.videos.refresh(); console.log(`세컨 브레인: http://localhost:${port}`); if (gate) console.log(`외부 주소: https://${gate.host}`); });
+  app.listen(port, '127.0.0.1', () => { sources.docs.refresh(); sources.videos.refresh(); startClock(sources); console.log(`세컨 브레인: http://localhost:${port}`); if (gate) console.log(`외부 주소: https://${gate.host}`); });
 }

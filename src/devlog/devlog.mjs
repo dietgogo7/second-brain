@@ -45,7 +45,7 @@ export function devlogSource({ repos, file, docs, knowledge }) {
   let made = { mark: '' }, edits = 0, entries = null;
   const open = fn => { const d = openEntries(file); try { return fn(d); } finally { d.close(); } };
   return {
-    refresh: repos.refresh,
+    refresh: repos.refresh, keep: repos.keep,
     act: {
       save(v) { const e = entryFrom(v); open(d => d.put(e)); edits++; entries = null; return { id: e.id }; },
       remove({ id }) { if (typeof id !== 'string' || !open(d => d.remove(id))) throw bad('이미 지운 기록입니다.'); edits++; entries = null; },

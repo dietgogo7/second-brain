@@ -4,6 +4,7 @@ import { existsSync } from 'node:fs';
 import { open, readdir } from 'node:fs/promises';
 import os from 'node:os';
 import path from 'node:path';
+import { dueAt, reason } from '../clock.mjs';
 import { driveFiles, playlistVideos, videoDetails } from './google.mjs';
 import { openHistory } from './history.mjs';
 import { videoIds } from './summary.mjs';
@@ -34,7 +35,7 @@ async function readLocal({ name, folder }, done) {
 
 export async function collect({ file, folders, keyFile, apiKey, playlists = [], request = fetch, history = openHistory(file) }) {
   const result = { files: 0, added: 0, saved: 0, detailed: 0, error: null }, errors = [];
-  const attempt = async fn => { try { await fn(); } catch (e) { errors.push(e.message); } };
+  const attempt = async fn => { try { await fn(); } catch (e) { errors.push(reason(e)); } };
   const take = async (source, parse) => {
     if (history.knows(source.key)) return;
     try { const { rows } = await parse(); result.added += history.add(source, rows); result.files++; }
@@ -54,7 +55,7 @@ export async function collect({ file, folders, keyFile, apiKey, playlists = [], 
       const ids = history.stale(CALLS * 50);
       for (let i = 0; i < ids.length; i += 50) { const some = ids.slice(i, i + 50), found = await videoDetails(some, apiKey, request); history.describe(some, found); result.detailed += found.length; }
     });
-    result.error = errors.join(' ') || null;
+    result.error = [...new Set(errors)].join(' ') || null;
     history.log(result);
     return result;
   } finally { history.close(); }
@@ -65,15 +66,19 @@ export function youtubeSource(options) {
   let busy = null, failed = null, counted, last = null, tried = 0;
   const refresh = () => { tried = Date.now(); return busy ??= collect(options).then(() => { failed = null; }, e => { failed = e.message; }).finally(() => { busy = null; }); };
   const change = fn => { const h = openHistory(options.file); try { fn(h); } finally { h.close(); } counted = undefined; };
+  const look = () => { const h = openHistory(options.file); try { const n = h.runs(); if (n !== counted) { last = h.summary(); counted = n; } return last; } finally { h.close(); } };
+  // 읽을 재생목록이 있으면 한 시간마다 뒤에서 새로 읽는다
+  const auto = !!(options.apiKey && options.playlists?.length);
+  const due = data => dueAt({ at: data?.at, tried, maxAge: HOUR, failed: !!(failed ?? data?.run.error) });
+  const keep = (data = look()) => { if (auto && !busy && Date.now() > due(data)) refresh(); };
   return {
-    refresh,
+    refresh, keep: () => keep(),
     act: { hide({ ids }) { ids = videoIds(ids); change(h => h.hide(ids)); }, unhide({ ids }) { ids = videoIds(ids); change(h => h.unhide(ids)); } },
     view() {
       let data = null, error = failed;
-      try { const h = openHistory(options.file); try { const n = h.runs(); if (n !== counted) { last = h.summary(); counted = n; } data = last; } finally { h.close(); } } catch (e) { error = '시청 기록 보관소를 열지 못했습니다. ' + e.message; }
-      // 재생목록은 한 시간이 지났으면 뒤에서 새로 읽는다
-      if (!busy && options.apiKey && options.playlists?.length && Date.now() - Math.max(tried, data ? Date.parse(data.at) : 0) > HOUR) refresh();
-      return { data, busy: !!busy, error: error ?? data?.run.error ?? null, ready: true, drive: existsSync(options.keyFile), details: !!options.apiKey };
+      try { data = look(); } catch (e) { error = '시청 기록 보관소를 열지 못했습니다. ' + e.message; }
+      keep(data);
+      return { data, busy: !!busy, error: error ?? data?.run.error ?? null, ready: true, drive: existsSync(options.keyFile), details: !!options.apiKey, next: auto ? new Date(due(data)).toISOString() : null };
     },
   };
 }
