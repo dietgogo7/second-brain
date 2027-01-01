@@ -1,6 +1,6 @@
 # 세컨 브레인
 
-배운 것(Notion), 정한 것(GitHub의 결정 문서), 본 것(유튜브), 만드는 것(개발본부)을 한 화면에서 보는 개인용 로컬 앱이다. 원본은 Notion과 각 저장소에 그대로 두고 읽기만 한다.
+배운 것(Notion), 정한 것(GitHub의 결정 문서), 본 것(유튜브), 만드는 것(개발본부), 해 온 것(개발 이력)을 한 화면에서 보는 개인용 로컬 앱이다. 원본은 Notion과 각 저장소에 그대로 두고 읽기만 한다.
 
 ## 실행
 
@@ -36,7 +36,15 @@ Node 22.13 이상이 필요하고 설치할 패키지는 없다.
 
 ## 유튜브 연결
 
-키 발급, 주기 실행, 한계는 [docs/youtube.md](docs/youtube.md)에 있다.
+키 발급, 주기 실행, 영상 요약, 한계는 [docs/youtube.md](docs/youtube.md)에 있다.
+
+## 개발 이력
+
+- **개발 스펙**: `config.json`의 `repos`에 적은 저장소(의존 목록, 파일 종류)와 프로젝트 소개 문서의 `기술 스택`에서 써 본 기술을 찾는다. 찾을 기술은 `src/devlog/tech.mjs`에 한 줄씩 더한다. 배운 글은 이미 써 본 기술에만 이어 붙인다.
+- **히스토리**: 달마다 커밋 수, 정한 것과 배운 것, 해결한 문제를 모은다.
+- **직접 적기**: 저장소에 없는 지난 경험은 화면에서 적는다. `data/devlog.db`에 쌓이고 적은 기술은 개발 스펙에도 나타난다. 이 파일은 원본이 따로 없으므로 백업해 둔다.
+
+공개하지 않을 저장소는 `config.local.json`의 `repos`에 같은 모양으로 적는다.
 
 ## 구조
 
@@ -51,8 +59,11 @@ Node 22.13 이상이 필요하고 설치할 패키지는 없다.
 | `src/classify.mjs`, `src/layout.mjs` | 제목으로 개념을 나누고 지도의 자리를 정한다 |
 | `src/studio.mjs` | 본부의 `scripts/brief.mjs --json`을 읽는다 |
 | `src/youtube/` | 테이크아웃 파일을 읽어 `data/youtube.db`에 적재한다. 앱, `npm run youtube`, 예약 작업이 같은 코드를 쓴다 |
+| `src/youtube/summary.mjs`, `src/codex.mjs` | 고른 영상을 차례로 요약한다. Codex CLI를 부르고 계정을 고른다 |
+| `src/devlog/` | 저장소와 소개 문서에서 기술과 이력을 찾고, 직접 적은 경험을 보관한다 |
 | `src/source.mjs` | 읽은 값을 `data/`에 보관하고 오래되면 뒤에서 새로 읽는다. 개발본부와 결정 문서는 10분, Notion은 1시간 |
 | `public/app.js` | 주소로 화면을 고르고 상단 바와 클릭을 맡는다 |
+| `public/map.js` | 지식 지도. 캔버스에 그리고 확대와 이동을 맡는다 |
 | `public/ui.js`, `public/css/` | 공통 부품과 모양. 규칙은 [docs/ui.md](docs/ui.md) |
 | `public/pages/` | 화면마다 파일 하나 |
 
@@ -65,6 +76,7 @@ Node 22.13 이상이 필요하고 설치할 패키지는 없다.
 ## 알아 둘 것
 
 - `data/`와 `mockups/`에는 회사 지식 제목이 들어 있어 git에서 제외한다.
+- `data/youtube.db`의 메모와 `data/devlog.db`의 경험은 이 앱에만 있다. 나머지는 원본에서 다시 읽을 수 있다.
 - 본부의 막힌 작업 카드는 보이지 않는다. 그 값은 운영자 접속 키가 필요한 작업 엔진에만 있다.
 - 결정 단추는 본부를 직접 고치지 않는다. Claude Code나 Codex에 붙여 넣을 지시문을 복사한다.
 - 새 프로젝트는 본부의 `projects.json`에 넣은 다음 `config.json`의 `projects`에 추가한다.

@@ -11,8 +11,8 @@ const tidy = s => s.toLowerCase().replace(/[\s-]+(platform|agent|assistant)$/, '
 const names = s => [s.replace(/\s*\(.*$/, ''), /\((.*)\)/.exec(s)?.[1] ?? ''].map(x => tidy(x.trim())).filter(Boolean);
 const short = s => s.replace(/\s*\(.*\)\s*$/, '');
 
-// 배운 것(Notion)과 정한 것(저장소의 결정), 프로젝트 소개를 한 벌로 합친다
-export function combine(notion, docs) {
+// 배운 것(Notion)과 정한 것(저장소의 결정), 프로젝트 소개, 본 것(영상 요약)을 한 벌로 합친다
+export function combine(notion, docs, seen = []) {
   const projects = (notion?.projects ?? []).map(p => ({ ...p })), same = new Map();
   for (const p of docs?.projects ?? []) {
     const mine = [...names(p.name), tidy(p.id.replace(/^.*\./, ''))], old = projects.find(x => names(x.name).some(n => mine.includes(n)));
@@ -20,5 +20,5 @@ export function combine(notion, docs) {
   }
   // 본문은 크므로 목록에서는 뺀다
   const made = (docs?.notes ?? []).map(({ sections: _, ...n }) => ({ ...n, projects: [...new Set(n.projects.map(id => same.get(id) ?? id))] }));
-  return buildKnowledge({ notes: [...notion?.notes ?? [], ...made], projects });
+  return buildKnowledge({ notes: [...notion?.notes ?? [], ...made, ...seen], projects });
 }

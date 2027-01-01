@@ -12,6 +12,13 @@
     { "id": "yomankeum", "name": "요만큼", "dir": "../yomankeum/docs/decisions", "concept": "웹 화면" },
     { "id": "kb", "name": "지식베이스", "dir": "../../knowledge-base/decisions", "concept": "결정과 기록" }
   ],
+  "repos": [
+    { "id": "cleanup", "name": "CLEANUP", "dir": "../../games/cleanup" },
+    { "id": "yomankeum", "name": "요만큼", "dir": "../yomankeum" },
+    { "id": "squadshift", "name": "스쿼드 시프트", "dir": "../../games/squad-shift" },
+    { "id": "studio", "name": "개발본부", "dir": "../../admin/dietgogo-studio" },
+    { "id": "second-brain", "name": "세컨 브레인", "dir": "." }
+  ],
   "youtube": {
     "folders": ["data/inbox", "~/Downloads"]
   },

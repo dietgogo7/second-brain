@@ -8,5 +8,7 @@ export function loadConfig(root) {
   const config = read(path.join(root, 'config.json')), local = path.join(root, 'config.local.json'), mine = existsSync(local) ? read(local) : {};
   config.docs.push(...mine.docs ?? []);
   config.youtube.playlists = [...config.youtube.playlists ?? [], ...mine.youtube?.playlists ?? []];
+  config.repos = [...config.repos ?? [], ...mine.repos ?? []];
+  config.codex = mine.codex ?? {};
   return config;
 }

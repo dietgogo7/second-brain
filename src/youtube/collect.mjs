@@ -6,6 +6,7 @@ import os from 'node:os';
 import path from 'node:path';
 import { driveFiles, playlistVideos, videoDetails } from './google.mjs';
 import { openHistory } from './history.mjs';
+import { videoIds } from './summary.mjs';
 import { parseHistory, readTakeout } from './takeout.mjs';
 
 const CALLS = 100; // 한 번에 영상 5,000개까지만 읽는다. 나머지는 다음 실행이 이어서 읽는다
@@ -63,8 +64,10 @@ export async function collect({ file, folders, keyFile, apiKey, playlists = [], 
 export function youtubeSource(options) {
   let busy = null, failed = null, counted, last = null, tried = 0;
   const refresh = () => { tried = Date.now(); return busy ??= collect(options).then(() => { failed = null; }, e => { failed = e.message; }).finally(() => { busy = null; }); };
+  const change = fn => { const h = openHistory(options.file); try { fn(h); } finally { h.close(); } counted = undefined; };
   return {
     refresh,
+    act: { hide({ ids }) { ids = videoIds(ids); change(h => h.hide(ids)); }, unhide({ ids }) { ids = videoIds(ids); change(h => h.unhide(ids)); } },
     view() {
       let data = null, error = failed;
       try { const h = openHistory(options.file); try { const n = h.runs(); if (n !== counted) { last = h.summary(); counted = n; } data = last; } finally { h.close(); } } catch (e) { error = '시청 기록 보관소를 열지 못했습니다. ' + e.message; }

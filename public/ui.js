@@ -4,7 +4,7 @@ import { decisions, knowledge, limit, project, store } from './store.js';
 
 export const esc = s => String(s ?? '').replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
 export const go = p => `#/${p}`;
-const FEEDS = { knowledge: 'Notion', docs: 'GitHub 사본', studio: '개발본부', youtube: '유튜브' };
+const FEEDS = { knowledge: 'Notion', docs: 'GitHub 사본', studio: '개발본부', youtube: '유튜브', devlog: '저장소' };
 export const day = d => `${+d.slice(5, 7)}월 ${+d.slice(8, 10)}일`;
 export const when = iso => new Date(iso).toLocaleString('ko-KR', { month: 'long', day: 'numeric', hour: '2-digit', minute: '2-digit', hourCycle: 'h23' });
 const web = u => /^https?:\/\//.test(u ?? '') ? esc(u) : '#/home';
@@ -18,6 +18,9 @@ const ICONS = {
   back: '<path d="m15 18-6-6 6-6"/>',
   copy: '<rect x="8" y="8" width="14" height="14" rx="2"/><path d="M4 16c-1.1 0-2-.9-2-2V4c0-1.1.9-2 2-2h10c1.1 0 2 .9 2 2"/>',
   alert: '<path d="m21.73 18-8-14a2 2 0 0 0-3.48 0l-8 14A2 2 0 0 0 4 21h16a2 2 0 0 0 1.73-3"/><path d="M12 9v4"/><path d="M12 17h.01"/>',
+  plus: '<path d="M5 12h14"/><path d="M12 5v14"/>',
+  minus: '<path d="M5 12h14"/>',
+  fit: '<path d="M8 3H5a2 2 0 0 0-2 2v3"/><path d="M21 8V5a2 2 0 0 0-2-2h-3"/><path d="M3 16v3a2 2 0 0 0 2 2h3"/><path d="M16 21h3a2 2 0 0 0 2-2v-3"/>',
   link: '<path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"/><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"/>',
 };
 export const icon = name => `<svg class="icon" viewBox="0 0 24 24" aria-hidden="true">${ICONS[name]}</svg>`;
@@ -52,14 +55,18 @@ export const rows = (items, on, two = false) => `<ul class="rows${two ? ' two' :
 export const tag = (text, to) => to ? `<a class="tag" href="${go(to)}">${esc(text)}</a>` : `<span class="tag">${esc(text)}</span>`;
 // 시간 길이와 YouTube 영상 한 줄
 export const length = s => s == null ? '' : s < 3600 ? `${Math.max(1, Math.round(s / 60))}분` : `${Math.floor(s / 3600)}시간 ${Math.round(s % 3600 / 60)}분`;
+export const watchUrl = (id, from) => `https://www.youtube.com/watch?v=${esc(id)}${from ? `&t=${from}s` : ''}`;
 const clock = s => [s >= 3600 && Math.floor(s / 3600), String(Math.floor(s % 3600 / 60)).padStart(s >= 3600 ? 2 : 1, '0'), String(s % 60).padStart(2, '0')].filter(x => x !== false).join(':');
 export const videoRows = (list, extra = () => '') => rows(list.map(v => ({
-  url: 'https://www.youtube.com/watch?v=' + v.id, title: v.title || '제목을 알 수 없는 영상',
+  url: watchUrl(v.id), title: v.title || '제목을 알 수 없는 영상',
   meta: [extra(v), v.channel, v.gone ? '볼 수 없음' : length(v.seconds)].filter(Boolean).join(', '),
 })));
-// 담은 영상은 그림으로 알아보기 쉽게 썸네일을 붙인다. 볼 수 없게 된 영상은 빈 칸으로 둔다
-export const videoList = (list, extra = () => '') => `<ul class="rows videos">${list.map(v => `<li><a href="https://www.youtube.com/watch?v=${esc(v.id)}" target="_blank" rel="noopener"><span class="thumb">${v.gone ? icon('alert') : `<img src="https://i.ytimg.com/vi/${esc(v.id)}/mqdefault.jpg" alt="" width="320" height="180" loading="lazy" referrerpolicy="no-referrer">`}${v.seconds ? `<span>${clock(v.seconds)}</span>` : ''}</span><span class="about"><b>${esc(v.title || '제목을 알 수 없는 영상')}</b>${sub([extra(v), v.channel, v.gone && '볼 수 없음'].filter(Boolean).join(', '))}</span></a></li>`).join('')}</ul>`;
-export const noteRows = (list, none = '이어진 지식이 아직 없습니다.') => list.length ? rows(list.map(n => ({ to: 'know/' + n.id, title: n.title, meta: n.git ? n.repo : day(n.date) })), 'know/' + store.arg) : `<p class="sub">${esc(none)}</p>`;
+const picture = (id, v) => `${v.gone ? icon('alert') : `<img src="https://i.ytimg.com/vi/${esc(id)}/mqdefault.jpg" alt="" width="320" height="180" loading="lazy" referrerpolicy="no-referrer">`}${v.seconds ? `<span>${clock(v.seconds)}</span>` : ''}`;
+export const shot = n => `<a class="thumb shot" href="${watchUrl(n.video)}" target="_blank" rel="noopener" aria-label="영상 열기">${picture(n.video, n)}</a>`;
+// 담은 영상은 그림으로 알아보기 쉽게 썸네일을 붙인다. 볼 수 없게 된 영상은 빈 칸으로 둔다.
+// picks를 주면 줄마다 체크박스가 붙고, state(v)가 돌려준 HTML은 제목 아래에 놓인다
+export const videoList = (list, extra = () => '', { picks = null, state = () => '' } = {}) => `<ul class="rows videos${picks ? ' picking' : ''}">${list.map(v => `<li>${picks ? `<label class="pick"><input type="checkbox" data-pick="${esc(v.id)}"${picks.has(v.id) ? ' checked' : ''} aria-label="${esc(v.title || '제목을 알 수 없는 영상')} 고르기"></label>` : ''}<a href="${watchUrl(v.id)}" target="_blank" rel="noopener"><span class="thumb">${picture(v.id, v)}</span><span class="about"><b>${esc(v.title || '제목을 알 수 없는 영상')}</b>${sub([extra(v), v.channel, v.gone && '볼 수 없음'].filter(Boolean).join(', '))}</span></a>${state(v)}</li>`).join('')}</ul>`;
+export const noteRows = (list, none = '이어진 지식이 아직 없습니다.') => list.length ? rows(list.map(n => ({ to: 'know/' + n.id, title: n.title, meta: n.video ? '유튜브' : n.git ? n.repo : day(n.date) })), 'know/' + store.arg) : `<p class="sub">${esc(none)}</p>`;
 export const workRows = (list, { none = '기다리는 일이 없습니다.', named = true, on = '', two = false } = {}) => list.length ? rows(list.map(t => ({ to: 'todo/' + t.key, title: t.title, meta: named ? project(t.project).name : '' })), 'todo/' + on, two) : `<p class="sub">${esc(none)}</p>`;
 export const more = (key, total) => total > limit(key) ? button(`${total - limit(key)}건 더 보기`, { kind: 'sm', data: `data-more="${esc(key)}"` }) : '';
 

@@ -4,26 +4,24 @@
 .mapcard { padding-bottom: var(--sp-3); }
 .mapbox { position: relative; flex: 1 0 27.5rem; margin-inline: calc(var(--sp-3) * -1); }
 .fill .mapbox { flex: 1 1 24rem; min-height: 0; }
-.map { position: absolute; inset: 0; width: 100%; height: 100%; overflow: hidden; }
-.map line { stroke: var(--ink-2); stroke-opacity: .17; }
-.map line.on { stroke: var(--accent); stroke-opacity: .85; stroke-width: 2; }
-.map .p { fill: var(--ink); }
-.map .ring { fill: var(--card); stroke: var(--ink-2); stroke-width: 2; }
-.map .me { stroke: var(--ink); stroke-width: 4; }
-.map text { pointer-events: none; fill: var(--ink); font-size: 25px; font-weight: 600; paint-order: stroke; stroke: var(--card); stroke-width: 6px; stroke-linejoin: round; }
-.map a:hover :is(circle, rect) { stroke: var(--ink); stroke-width: 4; }
-.map .dim { opacity: .2; }
-.map .ui { fill: var(--ui); }
-.map .ai { fill: var(--ai); }
-.map .data { fill: var(--data); }
-.map .ops { fill: var(--ops); }
-.map .kb { fill: var(--kb); }
+.map { position: absolute; inset: 0; width: 100%; height: 100%; border-radius: var(--r-inner); cursor: grab; touch-action: none; }
+.map.gentle { touch-action: pan-y; }
+.map.over { cursor: pointer; }
+.map.held { cursor: grabbing; }
+/* 키보드로 점을 고르는 길. 초점이 오면 지도에서 그 점이 표시된다 */
+.map-links { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+.map-tip { position: absolute; z-index: 1; transform: translateX(-50%); max-width: min(20rem, 90%); padding: var(--sp-1) var(--sp-3); border-radius: var(--r-inner); background: var(--ink); color: var(--bg); font-size: var(--text-s); font-weight: 600; pointer-events: none; }
+.map-tip[hidden] { display: none; }
+.map-tools { position: absolute; right: var(--sp-3); bottom: var(--sp-3); display: grid; gap: var(--sp-1); }
+.map-tools .btn { width: var(--control-s); padding: 0; }
 
 .legend { display: flex; flex-wrap: wrap; gap: var(--sp-1) var(--sp-4); color: var(--ink-2); font-size: var(--text-s); }
 .legend span { display: inline-flex; align-items: center; gap: var(--sp-2); }
 .legend i { width: .75rem; height: .75rem; border-radius: 2px; background: var(--ink-2); }
 .legend .round { border-radius: 50%; }
+.legend .play { border-radius: 0; clip-path: polygon(8% 0, 100% 50%, 8% 100%); }
 .pair { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--sp-3); }
+.pair.three { grid-template-columns: repeat(3, minmax(0, 1fr)); }
 .pair p { display: grid; padding: var(--sp-3) var(--sp-4); border-radius: var(--r-inner); background: var(--soft); }
 .pair b { font-size: var(--text-l); font-variant-numeric: tabular-nums; }
 
@@ -46,6 +44,36 @@
 .reader table { border-collapse: collapse; width: 100%; font-size: var(--text-s); }
 .reader :is(th, td) { text-align: left; vertical-align: top; padding: var(--sp-2) var(--sp-3); border-bottom: 1px solid var(--line); min-width: 6rem; }
 .linked { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--sp-6); border-top: 1px solid var(--line); padding-top: var(--sp-6); }
+
+/* 영상 요약 읽기 */
+.shot { width: 100%; }
+.thumb.shot > span { right: var(--sp-2); bottom: var(--sp-2); padding-inline: var(--sp-2); }
+.group h3.watched-title { font-size: var(--text-l); line-height: 1.45; text-wrap: balance; }
+.lines { display: grid; gap: var(--sp-2); list-style: disc; padding-left: var(--sp-5); line-height: 1.65; }
+.lines li::marker { color: var(--ink-2); }
+.watched { display: grid; grid-template-columns: minmax(0, 20rem) minmax(0, 1fr); gap: var(--sp-6); align-items: center; }
+.watched h2 { font-size: 1.625rem; line-height: 1.4; letter-spacing: -.02em; text-wrap: balance; }
+.watched > div { display: grid; gap: var(--sp-3); }
+.reader .lead .lines { font-size: 1.125rem; font-weight: 500; }
+.reader .body ul.claims { gap: 0; padding-left: 0; margin-inline: calc(var(--sp-3) * -1); list-style: none; }
+.claims :is(a, p) { display: grid; grid-template-columns: 3.75rem minmax(0, 1fr); gap: var(--sp-3); padding: var(--sp-2) var(--sp-3); border-radius: var(--r-inner); }
+.claims a:hover { background: var(--soft); }
+.claims .t { color: var(--accent); font-weight: 600; font-variant-numeric: tabular-nums; }
+.halves { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--sp-6); }
+.reader .halves > section { display: grid; gap: var(--sp-2); align-content: start; }
+
+/* 개발 이력 */
+.spec-groups { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 17rem), 1fr)); gap: var(--sp-6) var(--sp-8); align-items: start; }
+.entries { display: grid; gap: var(--sp-3); width: 100%; }
+.entry { display: grid; gap: var(--sp-2); padding: var(--sp-4); border-radius: var(--r-inner); background: var(--soft); }
+.entry h4 { margin: 0; font-size: var(--text-m); font-weight: 600; }
+.entry p { white-space: pre-line; }
+.entry .tag, .entry .btn { background: var(--card); }
+.entry :is(a.tag, .btn):hover { background: var(--line); }
+.log-form { display: grid; gap: var(--sp-4); }
+.log-form .two { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--sp-3); align-items: end; }
+select.input option { background: var(--card); }
+.aside { align-self: start; }
 
 /* 배움 달력 */
 .cal { line-height: 1.25; display: grid; grid-template-columns: 1.5rem repeat(8, minmax(0, 1fr)); gap: var(--sp-1); font-size: var(--text-s); align-items: center; color: var(--ink-2); }
@@ -78,19 +106,25 @@ a.proj:hover { background: var(--soft); }
 @media (max-width: 75rem) { .team { grid-template-columns: repeat(3, minmax(0, 1fr)); } .fill .mapbox { flex-basis: 32rem; } }
 @media (max-width: 48rem) {
   .mapbox, .fill .mapbox { flex-basis: 24rem; }
-  .map text { font-size: 40px; }
+  .map-tools .btn { width: var(--control); min-height: var(--control); }
   .day .rows:not(.videos) a { grid-template-columns: minmax(0, 1fr); gap: 0; }
-  .rows.videos a { grid-template-columns: 7rem minmax(0, 1fr); gap: var(--sp-3); }
   .day .rows .sub { white-space: normal; }
   .team img { height: 5rem; }
   .reader { padding: var(--sp-4); }
   .reader-head h2 { font-size: 1.5rem; }
-  .linked { grid-template-columns: minmax(0, 1fr); }
+  .linked, .watched, .halves, .log-form .two { grid-template-columns: minmax(0, 1fr); }
+  .watched { gap: var(--sp-4); }
+  .watched h2 { font-size: 1.375rem; }
   .cover { min-height: 20rem; padding: var(--sp-3); }
 }
 
 /* 유튜브 */
 .rows.videos a { grid-template-columns: 9rem minmax(0, 1fr); align-items: start; }
+.rows.picking li { display: grid; grid-template-columns: auto minmax(0, 1fr); align-items: start; }
+.rows.picking .pick { min-height: 5.5rem; }
+.picking .state-line { grid-column: 2; padding: 0 var(--sp-3) var(--sp-2) calc(9rem + var(--sp-4) + var(--sp-3)); }
+.picking .state-line .btn { display: inline-flex; padding: var(--sp-1) var(--sp-4); border-radius: var(--r-full); }
+.picking .state-line .btn:hover { background: var(--line); }
 .thumb { position: relative; display: grid; place-items: center; aspect-ratio: 16 / 9; border-radius: var(--r-inner); overflow: hidden; background: var(--soft); color: var(--ink-2); }
 .thumb img { width: 100%; height: 100%; object-fit: cover; }
 .thumb > span { position: absolute; right: var(--sp-1); bottom: var(--sp-1); padding: 0 var(--sp-1); border-radius: 4px; background: var(--bg); color: var(--ink); font-size: var(--text-s); font-variant-numeric: tabular-nums; }
@@ -103,3 +137,4 @@ a.proj:hover { background: var(--soft); }
 .files li { display: grid; gap: var(--sp-1); }
 .files .bad, .card .sub.bad { color: var(--warn); }
 .stack { display: grid; gap: var(--sp-4); align-content: start; }
+@media (max-width: 48rem) { .rows.videos a { grid-template-columns: 6.5rem minmax(0, 1fr); gap: var(--sp-3); } .rows.picking .pick { width: 2.25rem; min-height: 4.5rem; } .picking .state-line { padding-left: var(--sp-3); } }

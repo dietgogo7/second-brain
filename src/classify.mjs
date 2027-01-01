@@ -32,6 +32,9 @@ const rules = [
   ['kb', '결정과 기록', /결정|기록|회의록|이력/],
   ['kb', '문서와 지식', /지식|문서|매뉴얼|보고 자료|업무 보드|로드맵/],
 ];
+// 지금 개념에 맞지 않는 영상이 놓이는 자리. 제목으로는 고르지 않는다
+export const OTHER = '그 밖의 배움';
+rules.push(['kb', OTHER, /(?!)/]);
 export const concepts = rules.map(([domain, name]) => ({ domain, name }));
 
 const at = name => concepts.findIndex(c => c.name === name);
@@ -40,9 +43,12 @@ const fallback = topics => byTopic.find(([topic]) => topics.includes(topic))?.[1
 
 // 한 지식에 개념을 최대 세 개 단다. 드문 개념이 그 지식을 더 잘 설명하므로 앞에 둔다. 첫 개념의 분야가 그 지식의 분야다.
 export function classify(notes) {
-  const hits = notes.map(n => rules.flatMap(([, , pattern], i) => pattern.test(n.title) ? [i] : []));
+  const hits = notes.map(n => rules.flatMap(([, , pattern], i) => !n.video && pattern.test(n.title) ? [i] : []));
   const count = rules.map((_, i) => hits.filter(h => h.includes(i)).length);
   return notes.map((n, k) => {
+    // 영상은 요약할 때 내용을 보고 고른 개념을 그대로 쓴다
+    const own = n.video ? n.concepts.filter(c => at(c) >= 0) : [];
+    if (own.length) return { ...n, concepts: own, domain: concepts[at(own[0])].domain };
     const c = (hits[k].length ? [...hits[k]] : [n.concept && at(n.concept) >= 0 ? at(n.concept) : fallback(n.topics ?? [])]).sort((a, b) => count[a] - count[b]).slice(0, 3);
     return { ...n, concepts: c.map(i => concepts[i].name), domain: concepts[c[0]].domain };
   });

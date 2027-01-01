@@ -41,9 +41,9 @@ test('마일스톤에 할 일이 없으면 단계 조건으로 진행을 센다'
 });
 
 test('이 PC의 주소와 앱 화면에서 온 요청만 받는다', async t => {
-  let refreshed = 0;
+  let refreshed = 0; const hidden = [];
   const fake = ready => ({ view: () => ({ data: null, busy: false, error: null, ready }), refresh: () => refreshed++ });
-  const app = createApp({ sources: { knowledge: fake(false), studio: fake(true), youtube: fake(true), docs: { ...fake(true), view: () => ({ data: { at: 'd', missing: [], projects: [], notes: [{ id: 'g-1', git: true, title: '결정', gist: '', date: '2026-12-01', topics: [], projects: [], sections: [{ name: '이유', blocks: [{ p: '본문' }] }] }] }, busy: false, error: null, ready: true }) } }, port: 18130 });
+  const app = createApp({ sources: { knowledge: fake(false), studio: fake(true), youtube: { ...fake(true), act: { hide({ ids }) { if (!ids) throw Object.assign(new Error('골라 주세요.'), { status: 400 }); hidden.push(...ids); } } }, docs: { ...fake(true), view: () => ({ data: { at: 'd', missing: [], projects: [], notes: [{ id: 'g-1', git: true, title: '결정', gist: '', date: '2026-12-01', topics: [], projects: [], sections: [{ name: '이유', blocks: [{ p: '본문' }] }] }] }, busy: false, error: null, ready: true }) } }, port: 18130 });
   await new Promise(r => app.listen(18130, '127.0.0.1', r)); t.after(() => app.close());
   const ask = (method, p, headers = {}) => new Promise((resolve, reject) => http.request({ host: '127.0.0.1', port: 18130, method, path: p, headers: { host: 'localhost:18130', ...headers } }, r => { r.resume(); r.on('end', () => resolve(r.statusCode)); }).on('error', reject).end());
   const own = { origin: 'http://localhost:18130' };
@@ -57,6 +57,9 @@ test('이 PC의 주소와 앱 화면에서 온 요청만 받는다', async t => 
   assert.equal(await ask('POST', '/api/refresh/toString', own), 404);
   for (const p of ['/..%2fconfig.json', '/..%5c..%5c.env', '/%2e%2e/data/knowledge.json', '/cover/nope', '/%']) assert.ok([400, 404].includes(await ask('GET', p)), p);
   assert.equal(refreshed, 1);
+  const say = async (p, body, origin = own.origin) => (await fetch('http://localhost:18130/api/do/' + p, { method: 'POST', headers: { origin }, body })).status;
+  assert.deepEqual([await say('youtube/hide', '{"ids":["a"]}'), await say('youtube/hide', '{"ids":["b"]}', 'http://evil.example'), await say('youtube/hide', '{}'), await say('youtube/hide', '{'), await say('youtube/hide', JSON.stringify({ ids: ['x'.repeat(300_000)] })), await say('youtube/constructor', '{}'), await say('studio/hide', '{}')], [200, 403, 400, 400, 413, 404, 404]);
+  assert.deepEqual(hidden, ['a']);
   const body = async p => (await fetch('http://localhost:18130' + p)).json();
   const state = await body('/api/state');
   assert.deepEqual([state.knowledge.data.notes.length, 'sections' in state.knowledge.data.notes[0], state.docs.data.count], [1, false, 1]);
