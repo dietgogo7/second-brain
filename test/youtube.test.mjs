@@ -1,4 +1,4 @@
-import test from 'node:test';
+import test, { mock } from 'node:test';
 import assert from 'node:assert/strict';
 import { generateKeyPairSync } from 'node:crypto';
 import { mkdirSync, mkdtempSync, rmSync, writeFileSync } from 'node:fs';
@@ -8,7 +8,7 @@ import { crc32, deflateRawSync } from 'node:zlib';
 import { collect, youtubeConfig, youtubeSource } from '../src/youtube/collect.mjs';
 import { seconds } from '../src/youtube/google.mjs';
 import { openHistory } from '../src/youtube/history.mjs';
-import { parseHistory } from '../src/youtube/takeout.mjs';
+import { parseHistory, parseHtml } from '../src/youtube/takeout.mjs';
 
 // 시험용 압축 파일. 실제 파일과 같은 구조(목록과 압축된 내용)로 만든다
 function zip(files) {
@@ -24,6 +24,8 @@ function zip(files) {
   return Buffer.concat([...body, ...dir, end]);
 }
 const seen = (id, title, time, more = {}) => ({ header: 'YouTube', title, titleUrl: `https://www.youtube.com/watch?v=${id}`, subtitles: [{ name: '채널', url: 'https://www.youtube.com/channel/c' }], time, ...more });
+// 최근 1년, 28일 같은 기준이 있어 오늘을 고정한다
+mock.timers.enable({ apis: ['Date'], now: Date.parse('2027-01-01T00:00:00Z') });
 const A = 'aaaaaaaaaaa', B = 'bbbbbbbbbbb', C = 'ccccccccccc', HISTORY = 'Takeout/YouTube 및 YouTube Music/시청 기록/시청 기록.json';
 const sample = [seen(A, '첫 영상\u00a0을(를) 시청했습니다.', '2026-12-30T01:02:03.456Z'), seen(B, 'Watched Second', '2026-12-29T01:02:03Z')];
 function place(t) {
@@ -51,9 +53,21 @@ test('PC 폴더의 압축 파일을 적재하고, 겹치는 기록은 늘리지 
   assert.deepEqual([s.total.watches, s.total.videos, s.recent[0].title, s.channels[0].count], [3, 2, '첫 영상', 3]);
 });
 
-test('HTML로 받았거나 깨진 파일은 이유를 남기고 나머지를 계속 읽는다', async t => {
+const cell = (body, note = '') => `<div class="outer-cell x"><div class="header-cell"><p>YouTube<br></p></div><div class="content-cell mdl-typography--body-1">${body}<br></div><div class="content-cell mdl-typography--body-1 right"></div><div class="content-cell mdl-typography--caption">제품: ${note}</div></div>`;
+test('HTML 기록을 JSON과 같은 모양으로 읽는다', () => {
+  const v = (id, name, host = 'www') => `<a href="https://${host}.youtube.com/watch?v=${id}">${name}</a>`, by = '<a href="https://www.youtube.com/channel/UC1">채널 &#39;가&#39;</a>';
+  const r = parseHtml(Buffer.from('<body>' + [
+    cell(v(A, '<b>Google 광고</b> &amp; 나') + '\u00a0을(를) 시청했습니다.<br>' + by + '<br>2027. 1. 1. 오전 12:02:11 KST'),
+    cell('Watched ' + v(B, `https://www.youtube.com/watch?v=${B}`, 'music') + '<br>Jan 1, 2027, 12:02:11\u202fPM UTC'),
+    cell(v(C, '광고') + '<br>2027. 1. 1. 오후 1:00:00 KST', 'Google 광고'), cell(v(C, '모르는 날짜') + '<br>어제'), cell('<a href="https://www.youtube.com/post/x">글</a> 목록을 확인함<br>2027. 1. 1. 오후 1:00:00 KST'),
+  ].join('')));
+  assert.deepEqual([r.ads, r.skipped], [1, 1]);
+  assert.deepEqual(r.rows, [{ video: A, at: '2026-12-31T15:02:11Z', product: 'youtube', title: 'Google 광고 & 나', channel: "채널 '가'", channelUrl: 'https://www.youtube.com/channel/UC1' }, { video: B, at: '2027-01-01T12:02:11Z', product: 'music', title: '', channel: '', channelUrl: '' }]);
+});
+
+test('날짜를 못 읽거나 깨진 파일은 이유를 남기고 나머지를 계속 읽는다', async t => {
   const { inbox, options } = place(t);
-  writeFileSync(path.join(inbox, 'takeout-1.zip'), zip({ 'Takeout/YouTube/history/watch-history.html': '<p>' }));
+  writeFileSync(path.join(inbox, 'takeout-1.zip'), zip({ 'Takeout/YouTube/history/watch-history.html': cell(`<a href="https://www.youtube.com/watch?v=${A}">가</a><br>어제`) }));
   writeFileSync(path.join(inbox, 'takeout-2.zip'), 'zip이 아니다');
   writeFileSync(path.join(inbox, 'takeout-3.zip'), zip({ [HISTORY]: JSON.stringify(sample) }));
   writeFileSync(path.join(inbox, '가계부.zip'), '건드리지 않는다');

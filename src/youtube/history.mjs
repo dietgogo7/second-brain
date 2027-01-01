@@ -33,7 +33,12 @@ export function openHistory(file) {
       return added;
     }),
     reject: (file, problem) => { putFile.run(file.key, file.name, now(), 0, 0, problem); },
-    stale: limit => q(`SELECT id FROM videos WHERE checked IS NULL OR checked < ? ORDER BY checked IS NOT NULL, checked LIMIT ?`).all(new Date(Date.now() - KEEP_DAYS * 86400_000).toISOString(), limit).map(r => r.id),
+    // 최근 1년에 본 영상만, 마지막에 본 것부터 채운다. 그보다 오래된 영상의 정보는 기한이 지나면 지운다
+    stale(limit) {
+      const old = new Date(Date.now() - KEEP_DAYS * 86400_000).toISOString(), year = new Date(Date.now() - 365 * 86400_000).toISOString(), seen = "SELECT video FROM watches WHERE product = 'youtube' AND at >= ?";
+      q(`UPDATE videos SET published = NULL, about = NULL, tags = NULL, category = NULL, seconds = NULL, checked = NULL WHERE checked < ? AND id NOT IN (${seen})`).run(old, year);
+      return q(`SELECT v.id FROM (SELECT video, max(at) last FROM watches WHERE product = 'youtube' AND at >= ? GROUP BY video) w JOIN videos v ON v.id = w.video WHERE v.checked IS NULL OR v.checked < ? ORDER BY w.last DESC LIMIT ?`).all(year, old, limit).map(r => r.id);
+    },
     describe: (ids, found) => all(() => {
       const at = now(), have = new Set(found.map(v => v.id));
       const put = q('UPDATE videos SET title = ?, channel = ?, published = ?, about = ?, tags = ?, category = ?, seconds = ?, gone = 0, checked = ? WHERE id = ?');
@@ -42,6 +47,7 @@ export function openHistory(file) {
       for (const id of ids) if (!have.has(id)) drop.run(at, id);
     }),
     log: ({ files, added, detailed, error }) => { q('INSERT INTO runs (at, files, added, detailed, error) VALUES (?, ?, ?, ?, ?)').run(now(), files, added, detailed, error); },
+    runs: () => q('SELECT max(id) n FROM runs').get().n,
     summary(recent = 300) {
       const run = q('SELECT at, files, added, detailed, error FROM runs ORDER BY id DESC LIMIT 1').get();
       if (!run) return null;

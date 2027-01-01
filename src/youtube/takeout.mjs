@@ -49,14 +49,41 @@ export function parseHistory(text) {
   return out;
 }
 
+const NAMED = { amp: '&', lt: '<', gt: '>', quot: '"', nbsp: ' ', emsp: ' ' };
+const plain = s => s.replace(/<[^>]*>/g, '').replace(/&(?:#(\d+)|#x([\da-f]+)|(\w+));/gi, (all, d, h, n) => d || h ? String.fromCodePoint(d ? +d : parseInt(h, 16)) : NAMED[n] ?? all).trim();
+const ZONE = { KST: 9, UTC: 0, GMT: 0 };
+// "2027. 1. 1. 오후 2:02:11 KST" 또는 "Jan 1, 2027, 2:02:11 PM KST"
+function when(s) {
+  const k = /(\d{4})\.\s*(\d+)\.\s*(\d+)\.\s*(오전|오후)\s*(\d+):(\d+):(\d+)\s*([A-Z]+)/.exec(s), e = k ? null : /([A-Z][a-z]{2} \d+, \d{4}),\s*(\d+):(\d+):(\d+)\s*(AM|PM)\s*([A-Z]+)/.exec(s);
+  if (!k && !e) return NaN;
+  const [h, m, sec, late, zone] = k ? [k[5], k[6], k[7], k[4] === '오후', k[8]] : [e[2], e[3], e[4], e[5] === 'PM', e[6]], day = k ? Date.UTC(k[1], k[2] - 1, k[3]) : Date.parse(e[1] + ' UTC');
+  return zone in ZONE ? day + ((h % 12 + (late ? 12 : 0) - ZONE[zone]) * 3600 + m * 60 + +sec) * 1000 : NaN;
+}
+
+// 형식을 바꾸지 않고 내보낸 HTML 기록. 수백 MB까지 커지므로 한 칸씩만 글자로 바꿔 읽는다
+export function parseHtml(data) {
+  const out = { rows: [], ads: 0, skipped: 0 }, mark = Buffer.from('<div class="outer-cell');
+  for (let at = data.indexOf(mark), next; at >= 0; at = next) {
+    next = data.indexOf(mark, at + mark.length);
+    const cell = data.toString('utf8', at, next < 0 ? data.length : next), body = /<div class="content-cell[^"]*body-1">([\s\S]*?)<\/div>/.exec(cell)?.[1] ?? '';
+    const [video, channel] = [...body.matchAll(/<a href="([^"]*)"[^>]*>([\s\S]*?)<\/a>/g)].map(m => ({ url: plain(m[1]), text: plain(m[2]) })), m = VIDEO.exec(video?.url ?? '');
+    if (!m) continue;
+    if (/Google 광고|Google Ads/.test(cell.slice(cell.lastIndexOf('<div class="content-cell')))) { out.ads++; continue; }
+    const time = when(plain(body.split('<br>').filter(Boolean).at(-1)));
+    if (Number.isNaN(time)) { out.skipped++; continue; }
+    const mine = /\/(channel|user|@)/.test(channel?.url ?? '') ? channel : null;
+    out.rows.push({ video: m[2], at: new Date(time).toISOString().slice(0, 19) + 'Z', product: m[1] === 'music' ? 'music' : 'youtube', title: title(video.text), channel: mine?.text ?? '', channelUrl: mine?.url ?? '' });
+  }
+  return out;
+}
+
 export async function readTakeout(file) {
   const entries = await zipEntries(file), mine = entries.filter(e => /youtube/i.test(e.name));
   const total = { rows: [], ads: 0, skipped: 0 };
-  for (const e of mine.filter(e => e.name.endsWith('.json'))) {
-    const part = parseHistory((await open(file, e)).toString('utf8'));
-    total.rows.push(...part.rows); total.ads += part.ads; total.skipped += part.skipped;
-  }
-  if (!total.rows.length && mine.some(e => /(watch-history|시청 기록)\.html$/i.test(e.name))) throw new Error('시청 기록이 HTML 형식입니다. 테이크아웃에서 형식을 JSON으로 바꿔 다시 내보내세요.');
+  const take = part => { for (const r of part.rows) total.rows.push(r); total.ads += part.ads; total.skipped += part.skipped; };
+  for (const e of mine.filter(e => e.name.endsWith('.json'))) take(parseHistory((await open(file, e)).toString('utf8')));
+  if (!total.rows.length) for (const e of mine.filter(e => /(watch-history|시청 기록)\.html$/i.test(e.name))) take(parseHtml(await open(file, e)));
+  if (!total.rows.length && total.skipped) throw new Error('시청 기록의 날짜를 읽지 못했습니다. 테이크아웃에서 형식을 JSON으로 바꿔 다시 내보내세요.');
   if (!total.rows.length) throw new Error('이 파일에는 YouTube 시청 기록이 없습니다.');
   return total;
 }

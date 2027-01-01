@@ -52,14 +52,14 @@ export async function collect({ file, folders, keyFile, apiKey, request = fetch,
   } finally { history.close(); }
 }
 
-// 앱이 쓰는 모양으로 감싼다. 예약 작업이 따로 넣은 것도 바로 보이게 볼 때마다 보관소에서 읽는다
+// 앱이 쓰는 모양으로 감싼다. 예약 작업이 따로 넣은 것도 바로 보이게 볼 때마다 보관소를 살피되, 새로 적재했을 때만 다시 센다
 export function youtubeSource(options) {
-  let busy = null, failed = null;
+  let busy = null, failed = null, counted, last = null;
   return {
     refresh: () => busy ??= collect(options).then(() => { failed = null; }, e => { failed = e.message; }).finally(() => { busy = null; }),
     view() {
       let data = null, error = failed;
-      try { const h = openHistory(options.file); try { data = h.summary(); } finally { h.close(); } } catch (e) { error = '시청 기록 보관소를 열지 못했습니다. ' + e.message; }
+      try { const h = openHistory(options.file); try { const n = h.runs(); if (n !== counted) { last = h.summary(); counted = n; } data = last; } finally { h.close(); } } catch (e) { error = '시청 기록 보관소를 열지 못했습니다. ' + e.message; }
       return { data, busy: !!busy, error: error ?? data?.run.error ?? null, ready: true, drive: existsSync(options.keyFile), details: !!options.apiKey };
     },
   };

@@ -8,7 +8,7 @@ const local = iso => { const d = new Date(iso); return `${d.getFullYear()}-${Str
 const files = list => card({ w: 'w4', title: '가져온 파일', body: `<ul class="files">${list.map(f => `<li><span>${esc(f.name)}</span>${f.problem ? `<span class="sub bad">${esc(f.problem)}</span>` : sub(`${when(f.read_at)}, 기록 ${count(f.rows)}건 가운데 새 기록 ${count(f.added)}건`)}</li>`).join('')}</ul>` });
 
 const begin = d => board(`${card({ w: d?.files.length ? 'w8' : '', title: '시청 기록을 가져오는 순서', body: `<ol class="steps">
-    <li>Google 테이크아웃에서 YouTube만 고르고, 기록의 형식을 <b>JSON</b>으로 바꿉니다.</li>
+    <li>Google 테이크아웃에서 YouTube만 고릅니다.</li>
     <li>전송 방법은 <b>Drive에 추가</b>, 빈도는 <b>2개월마다 1년간</b>으로 정합니다.</li>
     <li>서비스 계정 키를 <code>data/google-key.json</code>으로 넣고, Drive의 Takeout 폴더를 그 계정에 보기 권한으로 공유합니다.</li>
     <li>위의 새로고침을 누르거나 예약된 시각을 기다립니다.</li></ol>
