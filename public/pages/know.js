@@ -58,7 +58,8 @@ function text(n) {
   if (!t || t.busy) return lead + '<p class="sub" role="status">본문을 읽는 중입니다.</p>';
   if (t.error) return lead + `<div class="state"><p>${esc(t.error)}</p>${t.locked ? link('Notion 연결하기', 'link', { ic: 'link' }) : button('다시 읽기', { ic: 'refresh', data: 'data-reread="1"' })}</div>`;
   if (!t.sections.length) return lead + '<p class="sub">본문이 비어 있습니다.</p>';
-  if (!n.git) return lead + t.sections.map(s => section(s.name, blocks(s.blocks))).join('');
+  // 본문에도 핵심 결론이 있으면 제목을 되풀이하지 않고 요약 아래에 이어 쓴다
+  if (!n.git) return lead + t.sections.map(s => section(lead && s.name === '핵심 결론' ? '' : s.name, blocks(s.blocks))).join('');
   if (n.card) return t.sections.map(s => section(s.name, blocks(s.blocks), s.name ? '' : 'lead')).join('');
   // 결정은 왜 그렇게 정했는지부터 읽는다. 제목 바로 아래의 상태와 링크 모음은 맨 뒤로 보낸다
   const why = t.sections.find(s => /이유/.test(s.name)), facts = t.sections.filter(s => !s.name), rest = t.sections.filter(s => s !== why && s.name);
