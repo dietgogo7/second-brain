@@ -1,0 +1,58 @@
+// 시청 기록 보관소. data/youtube.db 파일 하나에 둔다
+import { mkdirSync } from 'node:fs';
+import path from 'node:path';
+import { DatabaseSync } from 'node:sqlite';
+
+const KEEP_DAYS = 28; // YouTube API로 받은 정보는 30일 안에 새로 읽거나 지워야 한다
+
+export function openHistory(file) {
+  if (file !== ':memory:') mkdirSync(path.dirname(file), { recursive: true });
+  const db = new DatabaseSync(file);
+  // 앱과 예약 작업이 동시에 열어도 서로 기다리게 한다
+  db.exec(`PRAGMA busy_timeout = 10000; PRAGMA journal_mode = WAL;
+    CREATE TABLE IF NOT EXISTS videos (id TEXT PRIMARY KEY, title TEXT NOT NULL DEFAULT '', channel TEXT NOT NULL DEFAULT '', channel_url TEXT NOT NULL DEFAULT '', published TEXT, about TEXT, tags TEXT, category TEXT, seconds INTEGER, gone INTEGER NOT NULL DEFAULT 0, checked TEXT);
+    CREATE TABLE IF NOT EXISTS watches (video TEXT NOT NULL REFERENCES videos(id), at TEXT NOT NULL, product TEXT NOT NULL, PRIMARY KEY (video, at)) WITHOUT ROWID;
+    CREATE INDEX IF NOT EXISTS watches_at ON watches(at);
+    CREATE TABLE IF NOT EXISTS files (key TEXT PRIMARY KEY, name TEXT NOT NULL, read_at TEXT NOT NULL, rows INTEGER NOT NULL DEFAULT 0, added INTEGER NOT NULL DEFAULT 0, problem TEXT);
+    CREATE TABLE IF NOT EXISTS runs (id INTEGER PRIMARY KEY, at TEXT NOT NULL, files INTEGER NOT NULL, added INTEGER NOT NULL, detailed INTEGER NOT NULL, error TEXT);`);
+  const q = sql => db.prepare(sql), now = () => new Date().toISOString();
+  const all = fn => { db.exec('BEGIN IMMEDIATE'); try { const r = fn(); db.exec('COMMIT'); return r; } catch (e) { db.exec('ROLLBACK'); throw e; } };
+  const putVideo = q(`INSERT INTO videos (id, title, channel, channel_url) VALUES (?, ?, ?, ?) ON CONFLICT(id) DO UPDATE SET
+    title = CASE WHEN videos.title = '' THEN excluded.title ELSE videos.title END, channel = CASE WHEN videos.channel = '' THEN excluded.channel ELSE videos.channel END, channel_url = CASE WHEN videos.channel_url = '' THEN excluded.channel_url ELSE videos.channel_url END`);
+  const putWatch = q('INSERT OR IGNORE INTO watches (video, at, product) VALUES (?, ?, ?)');
+  const putFile = q('INSERT OR REPLACE INTO files (key, name, read_at, rows, added, problem) VALUES (?, ?, ?, ?, ?, ?)');
+
+  return {
+    close: () => db.close(),
+    knows: key => !!q('SELECT 1 FROM files WHERE key = ?').get(key),
+    // 같은 기록을 두 번 넣어도 늘지 않는다. 파일 하나는 모두 들어가거나 하나도 들어가지 않는다
+    add: (file, rows) => all(() => {
+      let added = 0;
+      for (const r of rows) { putVideo.run(r.video, r.title, r.channel, r.channelUrl); added += Number(putWatch.run(r.video, r.at, r.product).changes); }
+      putFile.run(file.key, file.name, now(), rows.length, added, null);
+      return added;
+    }),
+    reject: (file, problem) => { putFile.run(file.key, file.name, now(), 0, 0, problem); },
+    stale: limit => q(`SELECT id FROM videos WHERE checked IS NULL OR checked < ? ORDER BY checked IS NOT NULL, checked LIMIT ?`).all(new Date(Date.now() - KEEP_DAYS * 86400_000).toISOString(), limit).map(r => r.id),
+    describe: (ids, found) => all(() => {
+      const at = now(), have = new Set(found.map(v => v.id));
+      const put = q('UPDATE videos SET title = ?, channel = ?, published = ?, about = ?, tags = ?, category = ?, seconds = ?, gone = 0, checked = ? WHERE id = ?');
+      for (const v of found) put.run(v.title, v.channel, v.published, v.about, v.tags, v.category, v.seconds, at, v.id);
+      const drop = q('UPDATE videos SET published = NULL, about = NULL, tags = NULL, category = NULL, seconds = NULL, gone = 1, checked = ? WHERE id = ?');
+      for (const id of ids) if (!have.has(id)) drop.run(at, id);
+    }),
+    log: ({ files, added, detailed, error }) => { q('INSERT INTO runs (at, files, added, detailed, error) VALUES (?, ?, ?, ?, ?)').run(now(), files, added, detailed, error); },
+    summary(recent = 300) {
+      const run = q('SELECT at, files, added, detailed, error FROM runs ORDER BY id DESC LIMIT 1').get();
+      if (!run) return null;
+      const since = new Date(Date.now() - 90 * 86400_000).toISOString();
+      return {
+        at: run.at, run: { ...run },
+        total: { ...q("SELECT count(*) watches, count(DISTINCT video) videos, min(at) first, max(at) last FROM watches WHERE product = 'youtube'").get(), detailed: q('SELECT count(*) n FROM videos WHERE seconds IS NOT NULL').get().n },
+        recent: q("SELECT w.video id, w.at, v.title, v.channel, v.seconds, v.gone FROM watches w JOIN videos v ON v.id = w.video WHERE w.product = 'youtube' ORDER BY w.at DESC LIMIT ?").all(recent).map(r => ({ ...r })),
+        channels: q("SELECT v.channel name, count(*) count FROM watches w JOIN videos v ON v.id = w.video WHERE w.product = 'youtube' AND v.channel <> '' AND w.at >= ? GROUP BY v.channel ORDER BY count DESC, name LIMIT 10").all(since).map(r => ({ ...r })),
+        files: q('SELECT name, read_at, rows, added, problem FROM files ORDER BY read_at DESC LIMIT 6').all().map(r => ({ ...r })),
+      };
+    },
+  };
+}

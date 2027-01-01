@@ -1,15 +1,16 @@
 # 세컨 브레인
 
-배운 것(Notion)과 만드는 것(개발본부)을 한 화면에서 보는 개인용 로컬 앱이다. 원본은 Notion과 각 저장소에 그대로 두고 읽기만 한다.
+배운 것(Notion), 본 것(유튜브), 만드는 것(개발본부)을 한 화면에서 보는 개인용 로컬 앱이다. 원본은 Notion과 각 저장소에 그대로 두고 읽기만 한다.
 
 ## 실행
 
 ```
 npm start      # http://localhost:8130
+npm run youtube  # 시청 기록 한 번 적재
 npm test
 ```
 
-Node 22 이상이 필요하고 설치할 패키지는 없다.
+Node 22.13 이상이 필요하고 설치할 패키지는 없다.
 
 ## Notion 연결
 
@@ -18,6 +19,10 @@ Node 22 이상이 필요하고 설치할 패키지는 없다.
 3. `.env.example`을 `.env`로 복사하고 `NOTION_TOKEN`을 채운 뒤 앱을 다시 켠다.
 
 토큰이 없으면 `data/knowledge.json`에 있는 사본을 보여 준다. 토큰이 있으면 한 시간마다 새로 읽는다.
+
+## 유튜브 연결
+
+키 발급, 주기 실행, 한계는 [docs/youtube.md](docs/youtube.md)에 있다.
 
 ## 구조
 
@@ -28,6 +33,7 @@ Node 22 이상이 필요하고 설치할 패키지는 없다.
 | `src/notion.mjs` | Notion 읽기 |
 | `src/classify.mjs`, `src/layout.mjs` | 제목으로 개념을 나누고 지도의 자리를 정한다 |
 | `src/studio.mjs` | 본부의 `scripts/brief.mjs --json`을 읽는다 |
+| `src/youtube/` | 테이크아웃 파일을 읽어 `data/youtube.db`에 적재한다. 앱, `npm run youtube`, 예약 작업이 같은 코드를 쓴다 |
 | `src/source.mjs` | 읽은 값을 `data/`에 보관하고 오래되면 뒤에서 새로 읽는다. 개발본부는 10분, Notion은 1시간 |
 | `public/app.js` | 주소로 화면을 고르고 상단 바와 클릭을 맡는다 |
 | `public/ui.js`, `public/css/` | 공통 부품과 모양. 규칙은 [docs/ui.md](docs/ui.md) |

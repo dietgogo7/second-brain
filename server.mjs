@@ -7,6 +7,7 @@ import { buildKnowledge } from './src/knowledge.mjs';
 import { readNotion } from './src/notion.mjs';
 import { source } from './src/source.mjs';
 import { coverPaths, readStudio } from './src/studio.mjs';
+import { youtubeConfig, youtubeSource } from './src/youtube/collect.mjs';
 
 const root = fileURLToPath(new URL('./', import.meta.url)), config = JSON.parse(readFileSync(path.join(root, 'config.json'), 'utf8'));
 const envFile = path.join(root, '.env');
@@ -19,6 +20,7 @@ export function defaultSources() {
   return {
     knowledge: source({ file: data('knowledge.json'), maxAge: 60 * minute, ready: () => !!token, read: async () => buildKnowledge(await readNotion(config.notion, token)) }),
     studio: source({ file: data('studio.json'), maxAge: 10 * minute, read: () => readStudio(config, root) }),
+    youtube: youtubeSource(youtubeConfig(config, root)),
   };
 }
 
@@ -45,7 +47,7 @@ export function createApp({ sources, covers = {}, portfolio, port = config.port 
         return json(202, { ok: true });
       }
       if (!['GET', 'HEAD'].includes(request.method)) return json(405, { error: '쓸 수 없는 요청입니다.' });
-      if (name === '/api/state') return json(200, { knowledge: sources.knowledge.view(), studio: sources.studio.view(), studioUrl: config.studioUrl, portfolio: !!portfolio });
+      if (name === '/api/state') return json(200, { ...Object.fromEntries(Object.entries(sources).map(([id, s]) => [id, s.view()])), studioUrl: config.studioUrl, portfolio: !!portfolio });
       if (name.startsWith('/cover/')) { const cover = covers[name.slice(7)]; return cover ? file(path.dirname(cover), path.basename(cover)) : json(404, { error: '그림이 없습니다.' }); }
       if (name.startsWith('/portfolio/') && portfolio) return file(portfolio, name.slice(11) || 'index.html');
       return file(pub, name === '/' ? 'index.html' : name.slice(1), { 'Content-Security-Policy': "default-src 'self'; img-src 'self' data:; frame-ancestors 'none'; base-uri 'none'; form-action 'self'" });

@@ -1,6 +1,6 @@
 // 주소를 읽어 화면을 고르고, 상단 바와 모든 클릭을 맡는다
 import { knowledgeMap } from './map.js';
-import { decisions, knowledge, limit, notes, picked, showMore, small, store } from './store.js';
+import { decisions, feeds, knowledge, limit, notes, picked, showMore, small, store } from './store.js';
 import { esc, go, icon, page, problem } from './ui.js';
 import home from './pages/home.js';
 import know, { filter } from './pages/know.js';
@@ -31,7 +31,7 @@ function parse() {
 }
 
 function top() {
-  const on = within[store.view] ?? store.view, n = decisions().length, bad = store.state.knowledge.error || store.state.studio.error, cur = id => id === on ? ' aria-current="page"' : '';
+  const on = within[store.view] ?? store.view, n = decisions().length, bad = feeds.some(id => store.state[id].error), cur = id => id === on ? ' aria-current="page"' : '';
   $top.innerHTML = `<a class="brand" href="${go('home')}">세컨 브레인</a>
     <nav class="nav" aria-label="주 메뉴">${spaces.map(([id, name]) => `<a href="${go(id)}"${cur(id)}>${name}${id === 'dev' && n ? `<b aria-label="답할 일 ${n}개">${n}</b>` : ''}</a>`).join('')}</nav>
     <form class="search" role="search">${icon('search')}<input class="input" name="q" type="search" placeholder="지식과 개발본부에서 찾기" aria-label="전체 검색" aria-keyshortcuts="/" autocomplete="off" value="${store.view === 'find' ? esc(store.arg) : ''}"><kbd aria-hidden="true">/</kbd></form>
@@ -75,7 +75,7 @@ async function load() {
   try {
     const response = await fetch('/api/state');
     if (!response.ok) throw new Error();
-    const next = await response.json(), mark = JSON.stringify([next.knowledge, next.studio].map(s => [s.data?.at, s.busy, s.error, s.ready])), first = !store.state;
+    const next = await response.json(), mark = JSON.stringify(feeds.map(id => next[id]).map(s => [s.data?.at, s.busy, s.error, s.ready])), first = !store.state;
     store.state = next;
     // 글을 쓰는 중이면 화면을 갈아 끼우지 않는다
     if (first) { stamp = mark; route(); } else if (mark !== stamp && !document.activeElement?.matches('input, textarea') && !document.getElementById('say')?.value) { stamp = mark; const y = scrollY; render(); scrollTo(0, y); }
@@ -84,7 +84,7 @@ async function load() {
     if (store.state) toast('앱 서버와 연결이 끊겼습니다. 앱이 켜져 있는지 확인하세요.');
     else $main.innerHTML = page({ title: '세컨 브레인', text: '', body: problem({ title: '앱 서버에 연결하지 못했습니다', text: '앱을 켜면 저절로 다시 연결합니다.' }) }).html;
   }
-  poll = setTimeout(load, !store.state || store.state.knowledge.busy || store.state.studio.busy ? 3000 : 60_000);
+  poll = setTimeout(load, !store.state || feeds.some(id => store.state[id].busy) ? 3000 : 60_000);
 }
 
 const actions = {

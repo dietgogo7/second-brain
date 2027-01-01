@@ -11,6 +11,8 @@ export const projects = () => store.state.studio.data?.projects ?? [];
 export const project = id => projects().find(p => p.id === id);
 export const decisions = () => projects().flatMap(p => p.decisions);
 export const work = () => projects().flatMap(p => [...p.decisions, ...p.next]);
+export const tube = () => store.state.youtube.data;
+export const feeds = ['knowledge', 'studio', 'youtube'];
 export const related = p => notes().filter(n => n.concepts.some(c => p.topics.includes(c))).slice(0, 5);
 
 // 답할 일 화면에서 고른 일. 넓은 화면에서는 아무것도 안 골랐으면 첫 결정을 편다

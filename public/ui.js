@@ -4,8 +4,9 @@ import { decisions, knowledge, limit, project, store } from './store.js';
 
 export const esc = s => String(s ?? '').replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
 export const go = p => `#/${p}`;
+const FEEDS = { knowledge: 'Notion', studio: '개발본부', youtube: '유튜브' };
 export const day = d => `${+d.slice(5, 7)}월 ${+d.slice(8, 10)}일`;
-const when = iso => new Date(iso).toLocaleString('ko-KR', { month: 'long', day: 'numeric', hour: '2-digit', minute: '2-digit', hourCycle: 'h23' });
+export const when = iso => new Date(iso).toLocaleString('ko-KR', { month: 'long', day: 'numeric', hour: '2-digit', minute: '2-digit', hourCycle: 'h23' });
 const web = u => /^https?:\/\//.test(u ?? '') ? esc(u) : '#/home';
 const current = on => on ? ' aria-current="page"' : '';
 
@@ -46,7 +47,8 @@ export const tabs = (label, items, on) => `<nav class="tabs" aria-label="${esc(l
 export const choices = (label, name, items, on) => `<div class="seg" role="group" aria-label="${esc(label)}">${items.map(v => `<button type="button" data-${name}="${esc(v)}" aria-pressed="${v === on}">${esc(v)}</button>`).join('')}</div>`;
 
 // ── 목록 ──
-export const rows = (items, on, two = false) => `<ul class="rows${two ? ' two' : ''}">${items.map(({ to, title, meta }) => `<li><a href="${go(to)}"${current(on && to === on)}><span>${esc(title)}</span>${meta ? sub(meta) : ''}</a></li>`).join('')}</ul>`;
+// url을 주면 바깥 주소를 새 창으로 연다
+export const rows = (items, on, two = false) => `<ul class="rows${two ? ' two' : ''}">${items.map(({ to, url, title, meta }) => `<li><a ${url ? `href="${web(url)}" target="_blank" rel="noopener"` : `href="${go(to)}"${current(on && to === on)}`}><span>${esc(title)}</span>${meta ? sub(meta) : ''}</a></li>`).join('')}</ul>`;
 export const noteRows = (list, none = '이어진 지식이 아직 없습니다.') => list.length ? rows(list.map(n => ({ to: 'know/' + n.id, title: n.title, meta: day(n.date) })), 'know/' + store.arg) : `<p class="sub">${esc(none)}</p>`;
 export const workRows = (list, { none = '기다리는 일이 없습니다.', named = true, on = '', two = false } = {}) => list.length ? rows(list.map(t => ({ to: 'todo/' + t.key, title: t.title, meta: named ? project(t.project).name : '' })), 'todo/' + on, two) : `<p class="sub">${esc(none)}</p>`;
 export const more = (key, total) => total > limit(key) ? button(`${total - limit(key)}건 더 보기`, { kind: 'sm', data: `data-more="${esc(key)}"` }) : '';
@@ -56,7 +58,7 @@ export const empty = ({ title, text, action = '' }) => `<div class="state"><h3>$
 export const problem = ({ title, text, action = '' }) => `<div class="state bad" role="alert">${icon('alert')}<h3>${esc(title)}</h3><p>${esc(text)}</p>${action}</div>`;
 // 값을 언제 읽었는지와 새로고침. 모든 화면의 머리 오른쪽에 둔다
 export function source(name) {
-  const s = store.state[name], label = name === 'knowledge' ? 'Notion' : '개발본부';
+  const s = store.state[name], label = FEEDS[name];
   const at = s.data ? `${label} ${when(s.data.at)}${s.data.copy ? ' 사본' : ' 기준'}` : `${label}에서 아직 읽지 못했습니다`;
   const act = s.ready ? button(s.busy ? '읽는 중' : '새로고침', { kind: 'quiet sm', ic: 'refresh', data: `data-refresh="${name}"`, disabled: s.busy }) : store.view === 'link' ? '' : link('Notion 연결하기', 'link', { kind: 'quiet sm', ic: 'link' });
   return `<div class="source">${s.error ? `<span class="sub bad">${esc(s.error)}</span>` : ''}${sub(at)}${act}</div>`;

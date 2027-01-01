@@ -43,7 +43,7 @@ test('마일스톤에 할 일이 없으면 단계 조건으로 진행을 센다'
 test('이 PC의 주소와 앱 화면에서 온 요청만 받는다', async t => {
   let refreshed = 0;
   const fake = ready => ({ view: () => ({ data: null, busy: false, error: null, ready }), refresh: () => refreshed++ });
-  const app = createApp({ sources: { knowledge: fake(false), studio: fake(true) }, port: 18130 });
+  const app = createApp({ sources: { knowledge: fake(false), studio: fake(true), youtube: fake(true) }, port: 18130 });
   await new Promise(r => app.listen(18130, '127.0.0.1', r)); t.after(() => app.close());
   const ask = (method, p, headers = {}) => new Promise((resolve, reject) => http.request({ host: '127.0.0.1', port: 18130, method, path: p, headers: { host: 'localhost:18130', ...headers } }, r => { r.resume(); r.on('end', () => resolve(r.statusCode)); }).on('error', reject).end());
   const own = { origin: 'http://localhost:18130' };

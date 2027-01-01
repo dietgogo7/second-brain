@@ -53,3 +53,11 @@ a.proj:hover { background: var(--soft); }
   .team img { height: 5rem; }
   .cover { min-height: 20rem; padding: var(--sp-3); }
 }
+
+/* 유튜브 */
+.day { display: grid; gap: var(--sp-2); }
+.day h3 { font-size: var(--text-m); }
+.files { display: grid; gap: var(--sp-3); }
+.files li { display: grid; gap: var(--sp-1); }
+.files .bad { color: var(--warn); }
+.stack { display: grid; gap: var(--sp-4); align-content: start; }

@@ -3,9 +3,10 @@
   "private": true,
   "type": "module",
   "scripts": {
-    "start": "node server.mjs",
+    "start": "node --disable-warning=ExperimentalWarning server.mjs",
+    "youtube": "node --disable-warning=ExperimentalWarning scripts/youtube.mjs",
     "seed": "node scripts/seed.mjs",
-    "test": "node --test \"test/*.test.mjs\""
+    "test": "node --disable-warning=ExperimentalWarning --test \"test/*.test.mjs\""
   },
-  "engines": { "node": ">=22" }
+  "engines": { "node": ">=22.13" }
 }
