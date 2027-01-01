@@ -7,7 +7,10 @@ try { store.scope = localStorage.getItem('scope') || '전체'; } catch {}
 export const knowledge = () => store.state.knowledge.data ?? { notes: [], areas: [], projects: [], map: { nodes: [], edges: [] } };
 export const notes = () => knowledge().notes;
 export const learned = () => notes().filter(n => !n.git);
-export const inScope = () => notes().filter(n => (store.scope === '전체' || n.area === store.scope) && (store.kind === '전체' || (store.kind === '정한 것') === !!n.git));
+export const made = () => notes().filter(n => n.git && !n.card);
+// 프로젝트 소개는 배운 것도 정한 것도 아니라서 목록과 수에 넣지 않고, 프로젝트를 골랐을 때만 보인다
+export const cards = id => notes().filter(n => n.card && n.projects.includes(id));
+export const inScope = () => notes().filter(n => !n.card && (store.scope === '전체' || n.area === store.scope) && (store.kind === '전체' || (store.kind === '정한 것') === !!n.git));
 export const projects = () => store.state.studio.data?.projects ?? [];
 export const project = id => projects().find(p => p.id === id);
 export const decisions = () => projects().flatMap(p => p.decisions);
@@ -15,7 +18,7 @@ export const work = () => projects().flatMap(p => [...p.decisions, ...p.next]);
 export const tube = () => store.state.youtube.data;
 export const feeds = ['knowledge', 'docs', 'studio', 'youtube'];
 // 개념이 많이 겹치고 날짜가 가까운 것부터
-export const near = (n, git, count = 4) => notes().filter(m => m !== n && !!m.git === git)
+export const near = (n, git, count = 4) => notes().filter(m => m !== n && !m.card && !!m.git === git)
   .map(m => ({ m, same: m.concepts.filter(c => n.concepts.includes(c)).length, gap: Math.abs(new Date(m.date) - new Date(n.date)) })).filter(x => x.same)
   .sort((a, b) => b.same - a.same || a.gap - b.gap).slice(0, count).map(x => x.m);
 export const related = p => learned().filter(n => n.concepts.some(c => p.topics.includes(c))).slice(0, 5);

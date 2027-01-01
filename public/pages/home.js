@@ -1,4 +1,4 @@
-import { decisions, learned, notes, projects, store } from '../store.js';
+import { decisions, learned, made, notes, projects, store } from '../store.js';
 import { areaTabs, board, card, day, link, mapBox, page, projectCard, stat, studioWaiting, workRows } from '../ui.js';
 
 const WEEKS = 8, SHOWN = 8;
@@ -25,7 +25,7 @@ export default function home() {
   const inbox = notes().filter(n => n.status === 'Inbox'), mine = inbox.filter(n => n.area === '개인').length, d = decisions(), read = !!store.state.studio.data;
   return page({
     title: '오늘은 무엇을\n이어서 할까요?', text: '배운 것과 만드는 것을 한곳에서 봅니다', big: true,
-    side: `<div class="stats">${stat({ to: 'know', title: '지식', value: notes().length, text: `배운 것 ${learned().length}건, 정한 것 ${notes().length - learned().length}건` })}${stat({ to: 'know/inbox', title: '정리할 지식', value: inbox.length, text: `그중 개인 지식 ${mine}건` })}${stat({ to: 'todo', title: '답할 일', value: read ? d.length : '…', text: '개발본부의 결정', tone: 'accent' })}</div>`,
+    side: `<div class="stats">${stat({ to: 'know', title: '지식', value: learned().length + made().length, text: `배운 것 ${learned().length}건, 정한 것 ${made().length}건` })}${stat({ to: 'know/inbox', title: '정리할 지식', value: inbox.length, text: `그중 개인 지식 ${mine}건` })}${stat({ to: 'todo', title: '답할 일', value: read ? d.length : '…', text: '개발본부의 결정', tone: 'accent' })}</div>`,
     body: board(`${card({ w: 'w8', cls: 'mapcard', title: '지식 지도', side: areaTabs(''), body: mapBox() })}
       ${card({ w: 'w4', title: '답을 기다리는 일', body: read ? workRows(d.slice(0, SHOWN)) + (d.length > SHOWN ? `<div class="end">${link(`${d.length}개 모두 보기`, 'todo', { kind: 'sm' })}</div>` : '') : studioWaiting() })}
       ${card({ w: 'w3', title: '배움 달력', body: calendar() })}${projects().map(p => projectCard(p, 'w3')).join('')}`),

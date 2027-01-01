@@ -3,7 +3,7 @@ import { readFile } from 'node:fs/promises';
 import { existsSync, readFileSync } from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { readDocs } from './src/docs.mjs';
+import { pullDocs, readDocs } from './src/docs.mjs';
 import { combine } from './src/knowledge.mjs';
 import { readNotion, readPage } from './src/notion.mjs';
 import { source } from './src/source.mjs';
@@ -11,6 +11,9 @@ import { coverPaths, readStudio } from './src/studio.mjs';
 import { youtubeConfig, youtubeSource } from './src/youtube/collect.mjs';
 
 const root = fileURLToPath(new URL('./', import.meta.url)), config = JSON.parse(readFileSync(path.join(root, 'config.json'), 'utf8'));
+// 공개하지 않을 저장소는 git에서 제외한 config.local.json에 적는다
+const localFile = path.join(root, 'config.local.json');
+if (existsSync(localFile)) config.docs.push(...JSON.parse(readFileSync(localFile, 'utf8')).docs ?? []);
 const envFile = path.join(root, '.env');
 if (existsSync(envFile)) process.loadEnvFile(envFile);
 const types = { '.html': 'text/html; charset=utf-8', '.css': 'text/css; charset=utf-8', '.js': 'text/javascript; charset=utf-8', '.webp': 'image/webp', '.png': 'image/png', '.jpg': 'image/jpeg', '.svg': 'image/svg+xml', '.woff2': 'font/woff2' };
@@ -20,7 +23,7 @@ export function defaultSources() {
   const token = process.env.NOTION_TOKEN?.trim(), data = name => path.join(root, 'data', name);
   return {
     knowledge: source({ file: data('knowledge.json'), maxAge: 60 * minute, ready: () => !!token, read: () => readNotion(config.notion, token) }),
-    docs: source({ file: data('docs.json'), maxAge: 10 * minute, read: async () => readDocs(config.docs, root) }),
+    docs: source({ file: data('docs.json'), maxAge: 10 * minute, read: async () => { const late = await pullDocs(config.docs, root); return { ...readDocs(config.docs, root), late }; } }),
     studio: source({ file: data('studio.json'), maxAge: 10 * minute, read: () => readStudio(config, root) }),
     youtube: youtubeSource(youtubeConfig(config, root)),
   };
@@ -46,7 +49,7 @@ export function createApp({ sources, pageOf = pageReader(), covers = {}, portfol
   const state = () => {
     const all = Object.fromEntries(Object.entries(sources).map(([id, s]) => [id, s.view()])), { knowledge: k, docs: d } = all, mark = [k.data?.at, d.data?.at].join();
     if (made.mark !== mark) made = { mark, data: k.data || d.data ? { at: k.data?.at ?? null, copy: k.data?.copy, ...combine(k.data, d.data) } : null };
-    return { ...all, knowledge: { ...k, data: made.data }, docs: { ...d, data: d.data && { at: d.data.at, count: d.data.notes.length, missing: d.data.missing } } };
+    return { ...all, knowledge: { ...k, data: made.data }, docs: { ...d, data: d.data && { at: d.data.at, count: d.data.notes.filter(n => !n.card).length, cards: d.data.notes.filter(n => n.card).length, missing: d.data.missing, late: d.data.late ?? [] } } };
   };
   return createServer(async (request, response) => {
     const send = (status, body, type = 'application/json; charset=utf-8', extra = {}) => { response.writeHead(status, { 'Content-Type': type, 'X-Content-Type-Options': 'nosniff', 'Cache-Control': 'no-cache', ...extra }); response.end(request.method === 'HEAD' ? undefined : body); };
@@ -86,7 +89,8 @@ if (process.argv[1] && path.resolve(process.argv[1]) === fileURLToPath(import.me
   let covers = {};
   try { covers = coverPaths(config, root); } catch (e) { console.error('프로젝트 그림 위치를 읽지 못했습니다.', e.message); }
   const portfolio = path.resolve(root, config.portfolio), port = Number(process.env.PORT || config.port);
-  const app = createApp({ sources: defaultSources(), covers, portfolio: existsSync(portfolio) ? portfolio : null, port });
+  const sources = defaultSources(), app = createApp({ sources, covers, portfolio: existsSync(portfolio) ? portfolio : null, port });
   app.on('error', e => { console.error(e.code === 'EADDRINUSE' ? `${port} 포트를 이미 쓰고 있습니다. 앱이 켜져 있는지 확인하세요.` : e); process.exit(1); });
-  app.listen(port, '127.0.0.1', () => console.log(`세컨 브레인: http://localhost:${port}`));
+  // 저장소 설정을 고치고 다시 켰을 때 바로 보이도록 문서는 켤 때마다 읽는다
+  app.listen(port, '127.0.0.1', () => { sources.docs.refresh(); console.log(`세컨 브레인: http://localhost:${port}`); });
 }

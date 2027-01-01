@@ -5,3 +5,5 @@ data/
 # 시안에도 회사 지식 제목이 들어 있다
 mockups/
 node_modules/
+# 이 PC에만 두는 설정. 공개하지 않을 저장소의 이름과 위치가 들어간다
+config.local.json

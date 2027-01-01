@@ -7,7 +7,7 @@ export function layout(notes, projects = []) {
   const add = (key, node) => { index.set(key, nodes.length); nodes.push(node); };
   const usedConcepts = new Set(notes.flatMap(n => n.concepts)), usedProjects = new Set(notes.flatMap(n => n.projects ?? []));
   concepts.filter(c => usedConcepts.has(c.name)).forEach(c => add('c:' + c.name, { kind: 'concept', domain: c.domain, name: c.name }));
-  projects.filter(p => usedProjects.has(p.id)).forEach(p => add('p:' + p.id, { kind: 'project', domain: '', id: p.id, name: p.name }));
+  projects.filter(p => usedProjects.has(p.id) || p.card).forEach(p => add('p:' + p.id, { kind: 'project', domain: '', id: p.id, name: p.name }));
   notes.forEach(n => add('n:' + n.id, { kind: 'note', domain: n.domain, id: n.id }));
   notes.forEach(n => [...n.concepts.map(c => 'c:' + c), ...(n.projects ?? []).map(p => 'p:' + p)].forEach(key => {
     if (index.has(key)) edges.push([index.get('n:' + n.id), index.get(key)]);

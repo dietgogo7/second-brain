@@ -4,7 +4,7 @@ import { mkdirSync, mkdtempSync, rmSync, writeFileSync } from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
 import { pageReader } from '../server.mjs';
-import { parse, readDocs } from '../src/docs.mjs';
+import { parse, pullDocs, readDocs } from '../src/docs.mjs';
 import { combine } from '../src/knowledge.mjs';
 import { readPage } from '../src/notion.mjs';
 
@@ -54,6 +54,30 @@ test('저장소의 날짜가 붙은 문서만 읽고 GitHub 주소를 만든다'
   assert.equal(d.notes[0].url, `https://github.com/me/repo/blob/HEAD/docs/${encodeURIComponent('결정')}/2026-12-25-a.md`);
   assert.equal(d.notes[0].gist, '첫 줄과 다음 줄은 한 문단이다.');
   assert.throws(() => readDocs([{ id: 'x', name: '없음', dir: 'nope' }], root), /config.json/);
+});
+
+test('프로젝트 소개를 읽고, 결정은 머리 정보로 프로젝트에 잇는다', t => {
+  const root = mkdtempSync(path.join(os.tmpdir(), 'cards-')); t.after(() => rmSync(root, { recursive: true }));
+  mkdirSync(path.join(root, 'd')); mkdirSync(path.join(root, 'c'));
+  writeFileSync(path.join(root, 'd/2026-12-25-a.md'), '---\nprojects: [shop-web-platform, lost]\n---\n# 화면을 바꾼다\n\n## 배경\n글');
+  writeFileSync(path.join(root, 'c/shop-web-platform.md'), '---\nupdated_at: 2026-12-20\nstatus: 운영\n---\n# 상점 (화면)\n\n> 한 줄 요약: 물건을 판다.');
+  writeFileSync(path.join(root, 'c/shop-web-platform.menus.md'), '# 상점 메뉴\n\n글');
+  const d = readDocs([{ id: 'w', name: '일', dir: 'd', cards: 'c', area: '회사' }], root), cards = d.notes.filter(n => n.card);
+  assert.deepEqual(d.projects, [{ id: 'w.shop-web-platform', name: '상점 (화면)', card: true }, { id: 'w.lost', name: 'lost' }]);
+  assert.deepEqual(cards.map(n => [n.gist, n.date, n.projects[0]]), [['물건을 판다.', '2026-12-20', 'w.shop-web-platform'], ['글', '', 'w.shop-web-platform']]);
+  // 이름이 달라도 저장소 이름이 같으면 Notion의 프로젝트와 하나로 본다
+  const k = combine({ notes: [], projects: [{ id: 'N', name: 'Shop Web' }] }, d);
+  assert.deepEqual(k.projects, [{ id: 'N', name: 'Shop Web', card: true }, { id: 'w.lost', name: 'lost' }]);
+  assert.deepEqual(k.notes.find(n => !n.card).projects, ['N', 'w.lost']);
+  assert.deepEqual([k.map.nodes.filter(n => n.kind === 'note').length, k.areas.reduce((a, b) => a + b.count, 0)], [1, 1]);
+});
+
+test('pull을 켠 사본만 새로 받고, 실패하면 이름을 알린다', async t => {
+  const root = mkdtempSync(path.join(os.tmpdir(), 'pull-')); t.after(() => rmSync(root, { recursive: true }));
+  for (const d of ['a', 'b', 'c']) mkdirSync(path.join(root, d));
+  const asked = [], list = [{ name: '가', dir: 'a' }, { name: '나', dir: 'b', pull: true }, { name: '다', dir: 'c', pull: true }, { name: '라', dir: 'none', pull: true }];
+  const late = await pullDocs(list, root, async args => { asked.push(path.basename(args[1])); if (args[1].endsWith('c')) throw new Error('끊김'); });
+  assert.deepEqual([asked, late], [['b', 'c'], ['다']]);
 });
 
 test('배운 것과 정한 것을 합치고 같은 프로젝트는 하나로 본다', () => {

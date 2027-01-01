@@ -1,6 +1,11 @@
-// 이 PC에 있는 저장소의 결정 문서를 읽는다. 받아 오기(pull)나 고치기는 하지 않는다.
+// 이 PC에 있는 저장소의 결정 문서와 프로젝트 소개를 읽는다. 문서를 고치지 않는다.
+// 사람이 작업하는 저장소는 건드리지 않고, pull을 켠 앱 전용 사본만 읽기 전에 새로 받는다.
+import { execFile } from 'node:child_process';
 import { existsSync, readdirSync, readFileSync } from 'node:fs';
 import path from 'node:path';
+import { promisify } from 'node:util';
+
+const run = promisify(execFile);
 
 const plain = s => s.replace(/!\[[^\]]*\]\([^)]*\)/g, '').replace(/\[([^\]]+)\]\([^)]*\)/g, '$1').replace(/\*\*|__|`/g, '').replace(/\s+/g, ' ').trim();
 
@@ -48,17 +53,37 @@ function web(dir) {
   return () => '';
 }
 
+const slugs = s => (/^\[(.*)\]$/.exec(s ?? '')?.[1] ?? '').split(',').map(x => x.trim()).filter(Boolean);
+const gistOf = section => { const b = section?.blocks.find(x => x.p || x.li); return (b?.p ?? b?.li ?? '').replace(/^한 줄 요약:\s*/, ''); };
+
+// dir은 결정 문서 폴더. cards가 있으면 프로젝트마다 소개 문서가 하나씩 있는 폴더이고, 결정은 머리 정보의 projects로 프로젝트에 잇는다
 export function readDocs(list, root) {
-  const notes = [], missing = [];
+  const notes = [], missing = [], projects = [];
   for (const d of list) {
-    const dir = path.resolve(root, d.dir);
+    const dir = path.resolve(root, d.dir), add = (base, name, more) => {
+      const doc = parse(readFileSync(path.join(base, name), 'utf8'));
+      notes.push({ git: true, url: web(base)(name), area: d.area ?? '개인', topics: [], concept: d.concept, repo: d.name, ...more(doc), sections: doc.sections });
+    };
     if (!existsSync(dir)) { missing.push(d.name); continue; }
-    const link = web(dir);
-    for (const name of readdirSync(dir).filter(n => /^\d{4}-\d{2}-\d{2}-.+\.md$/.test(n))) {
-      const { title, head, sections } = parse(readFileSync(path.join(dir, name), 'utf8')), why = sections.find(s => /이유/.test(s.name)) ?? sections[0], first = why?.blocks.find(b => b.p || b.li);
-      notes.push({ id: `${d.id}-${name.slice(0, -3)}`, git: true, url: link(name), title: title || name.slice(11, -3), gist: first?.p ?? first?.li ?? '', type: '결정', status: head.status || '확정', area: d.area ?? '개인', date: name.slice(0, 10), topics: [], concept: d.concept, projects: [d.id], repo: d.name, sections });
-    }
+    const found = new Map(d.cards ? [] : [[d.id, { id: d.id, name: d.name }]]), project = slug => { const id = `${d.id}.${slug}`; if (!found.has(id)) found.set(id, { id, name: slug }); return id; };
+    const cards = d.cards && path.resolve(root, d.cards);
+    for (const name of cards && existsSync(cards) ? readdirSync(cards).filter(n => n.endsWith('.md') && !/^readme/i.test(n)).sort() : []) add(cards, name, ({ title, head, sections }) => {
+      const slug = name.replace(/\..*$/, ''), id = project(slug);
+      if (name === slug + '.md') Object.assign(found.get(id), { name: title || slug, card: true });
+      return { id: `${d.id}-card-${name.slice(0, -3)}`, card: true, title: title || slug, gist: gistOf(sections[0]), type: '프로젝트 소개', status: head.status ?? '', date: head.updated_at?.slice(0, 10) ?? '', projects: [id] };
+    });
+    for (const name of readdirSync(dir).filter(n => /^\d{4}-\d{2}-\d{2}-.+\.md$/.test(n))) add(dir, name, ({ title, head, sections }) => ({
+      id: `${d.id}-${name.slice(0, -3)}`, title: title || name.slice(11, -3), gist: gistOf(sections.find(s => /이유/.test(s.name)) ?? sections[0]), type: '결정', status: head.status || '확정', date: name.slice(0, 10), projects: d.cards ? slugs(head.projects).map(project) : [d.id],
+    }));
+    projects.push(...found.values());
   }
   if (!notes.length) throw new Error(`결정 문서를 찾지 못했습니다. config.json의 docs 위치를 확인하세요: ${missing.join(', ')}`);
-  return { notes, projects: list.filter(d => !missing.includes(d.name)).map(d => ({ id: d.id, name: d.name })), missing };
+  return { notes, projects, missing };
+}
+
+// 앱 전용 사본을 새로 받는다. 받지 못한 이름을 돌려주고, 있던 사본은 그대로 읽는다
+export async function pullDocs(list, root, git = args => run('git', args, { timeout: 60_000, windowsHide: true, env: { ...process.env, GIT_TERMINAL_PROMPT: '0', GCM_INTERACTIVE: 'never' } })) {
+  const late = [];
+  for (const d of list.filter(x => x.pull && existsSync(path.resolve(root, x.dir)))) await git(['-C', path.resolve(root, d.dir), 'pull', '--ff-only', '--quiet']).catch(() => late.push(d.name));
+  return late;
 }

@@ -3,14 +3,22 @@ import { layout } from './layout.mjs';
 
 export function buildKnowledge({ notes, projects = [] }) {
   const sorted = classify(notes).sort((a, b) => b.date.localeCompare(a.date) || a.id.localeCompare(b.id));
-  return { notes: sorted, areas: Object.entries(domains).map(([id, name]) => ({ id, name, count: sorted.filter(n => n.domain === id).length })), projects, map: layout(sorted, projects) };
+  return { notes: sorted, areas: Object.entries(domains).map(([id, name]) => ({ id, name, count: sorted.filter(n => !n.card && n.domain === id).length })), projects, map: layout(sorted.filter(n => !n.card), projects) };
 }
 
-// 배운 것(Notion)과 정한 것(저장소의 결정)을 한 벌로 합친다. Notion 프로젝트의 이름이 저장소 이름으로 시작하면 같은 프로젝트로 본다
+// 같은 프로젝트를 저장소와 Notion이 조금 다르게 부른다. 괄호 안팎의 이름을 모두 보고, 띄어쓰기와 흔한 뒷말은 뺀다
+const tidy = s => s.toLowerCase().replace(/[\s-]+(platform|agent|assistant)$/, '').replace(/[^\p{L}\p{N}]/gu, '');
+const names = s => [s.replace(/\s*\(.*$/, ''), /\((.*)\)/.exec(s)?.[1] ?? ''].map(x => tidy(x.trim())).filter(Boolean);
+const short = s => s.replace(/\s*\(.*\)\s*$/, '');
+
+// 배운 것(Notion)과 정한 것(저장소의 결정), 프로젝트 소개를 한 벌로 합친다
 export function combine(notion, docs) {
-  const projects = [...notion?.projects ?? []], same = new Map();
-  for (const p of docs?.projects ?? []) { const old = projects.find(x => x.name === p.name || x.name.startsWith(p.name + ' ')); if (old) { same.set(p.id, old.id); old.name === p.name || projects.splice(projects.indexOf(old), 1, { ...old, name: p.name }); } else projects.push(p); }
+  const projects = (notion?.projects ?? []).map(p => ({ ...p })), same = new Map();
+  for (const p of docs?.projects ?? []) {
+    const mine = [...names(p.name), tidy(p.id.replace(/^.*\./, ''))], old = projects.find(x => names(x.name).some(n => mine.includes(n)));
+    if (old) { same.set(p.id, old.id); old.name = short(old.name); if (p.card) old.card = true; } else projects.push({ ...p, name: short(p.name) });
+  }
   // 본문은 크므로 목록에서는 뺀다
-  const made = (docs?.notes ?? []).map(({ sections: _, ...n }) => ({ ...n, projects: n.projects.map(id => same.get(id) ?? id) }));
+  const made = (docs?.notes ?? []).map(({ sections: _, ...n }) => ({ ...n, projects: [...new Set(n.projects.map(id => same.get(id) ?? id))] }));
   return buildKnowledge({ notes: [...notion?.notes ?? [], ...made], projects });
 }
