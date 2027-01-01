@@ -5,11 +5,16 @@ import { createPublicKey, verify } from 'node:crypto';
 const HOUR = 3600_000, MINUTE = 60_000, mail = s => String(s ?? '').trim().toLowerCase();
 const open = part => JSON.parse(Buffer.from(part, 'base64url').toString('utf8'));
 
-// access: { host, team, aud, owners }. 적지 않았으면 외부 접속을 쓰지 않고, 일부만 적었으면 켜지 않고 알린다
+// 로그인 없이 열 수 있는 곳. 앱 본체와 API는 넣지 않는다
+const OPEN = ['portfolio'];
+
+// access: { host, team, aud, owners, open }. open에는 로그인 없이 열 곳을 적고, 없으면 모두 막는다. 적지 않았으면 외부 접속을 쓰지 않고, 일부만 적었으면 켜지 않고 알린다
 export function accessGate(access, { request = fetch, now = Date.now } = {}) {
   if (!access) return null;
   const host = mail(access.host), team = mail(access.team), aud = String(access.aud ?? '').trim(), owners = new Set((access.owners ?? []).map(mail).filter(Boolean));
   if (!/^[a-z0-9-]+(\.[a-z0-9-]+)+$/.test(host) || !/^[a-z0-9-]+$/.test(team) || !aud || !owners.size) throw new Error('config.local.json의 access에 host, team, aud, owners를 모두 적어 주세요.');
+  const free = new Set(access.open ?? []);
+  for (const x of free) if (!OPEN.includes(x)) throw new Error(`config.local.json의 access.open에는 ${OPEN.join(', ')}만 적을 수 있습니다.`);
   const issuer = `https://${team}.cloudflareaccess.com`;
   let keys = new Map(), read = 0, tried = 0, busy = null;
   const load = () => busy ??= (async () => {
@@ -25,6 +30,7 @@ export function accessGate(access, { request = fetch, now = Date.now } = {}) {
   }
   return {
     host,
+    open: name => free.has(name),
     // 로그인한 사람이면 { email, owner }, 아니면 null
     async who(token) {
       try {

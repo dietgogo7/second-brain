@@ -86,6 +86,10 @@ export function createApp({ sources, pageOf = pageReader(), covers = {}, portfol
       const host = request.headers.host, tunneled = Object.keys(request.headers).some(h => h.startsWith('cf-'));
       outside = !!gate && host === gate.host;
       if (!outside && (tunneled || !hosts.has(host))) return json(403, { error: '이 주소로는 열 수 없습니다.' });
+      // 포트폴리오를 공개하기로 했으면 그 폴더의 파일만 로그인 없이 준다
+      const shown = outside && portfolio && gate.open('portfolio') && ['GET', 'HEAD'].includes(request.method) && /^\/portfolio(?:\/|$)/.test(request.url.split('?')[0]) ? decodeURIComponent(request.url.split('?')[0]) : null;
+      if (shown === '/portfolio') return send(302, '', 'text/plain; charset=utf-8', { Location: '/portfolio/' });
+      if (shown) return file(portfolio, shown.slice(11) || 'index.html');
       const who = outside ? await gate.who(request.headers['cf-access-jwt-assertion']) : { owner: true };
       if (!who) return json(403, { error: '로그인이 필요합니다.' });
       const url = new URL(request.url, `${outside ? 'https' : 'http'}://${host}`), name = decodeURIComponent(url.pathname);
@@ -105,7 +109,7 @@ export function createApp({ sources, pageOf = pageReader(), covers = {}, portfol
         return json(202, { ok: true });
       }
       if (!['GET', 'HEAD'].includes(request.method)) return json(405, { error: '쓸 수 없는 요청입니다.' });
-      if (name === '/api/state') return json(200, who.owner ? { ...state(), studioUrl: outside ? '' : config.studioUrl, portfolio: !!portfolio } : guests.state(state()));
+      if (name === '/api/state') return json(200, who.owner ? { ...state(), studioUrl: outside ? '' : config.studioUrl, portfolio: !!portfolio, portfolioUrl: portfolio && gate?.open('portfolio') ? `https://${gate.host}/portfolio/` : '' } : guests.state(state()));
       if (name.startsWith('/api/note/')) {
         if (!who.owner && name.startsWith('/api/note/yt-')) return json(404, { error: '이 지식은 목록에 없습니다.' });
         if (name.startsWith('/api/note/yt-') && sources.videos) { const video = sources.videos.page(name.slice(13)); return video ? json(200, { video }) : json(404, { error: '이 요약은 지웠습니다.' }); }

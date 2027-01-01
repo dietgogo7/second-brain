@@ -43,7 +43,7 @@ test('외부 주소는 로그인해야 열리고 손님은 공개할 것만 본�
   };
   const app = createApp({ sources, pageOf: async () => [], covers: { p: import.meta.filename }, portfolio: 'public', port: 18131, gate: accessGate(access, { request }), hidden: { docs: ['SECRET-repo'], repos: ['r2'] } });
   await new Promise(r => app.listen(18131, '127.0.0.1', r)); t.after(() => app.close());
-  const ask = (p, { method = 'GET', body, ...headers } = {}) => new Promise((resolve, reject) => http.request({ host: '127.0.0.1', port: 18131, method, path: p, headers: { host: 'brain.example.com', ...headers } }, r => { let text = ''; r.on('data', c => text += c); r.on('end', () => resolve({ status: r.statusCode, text, cache: r.headers['cache-control'] })); }).on('error', reject).end(body));
+  const ask = (p, { method = 'GET', port = 18131, body, ...headers } = {}) => new Promise((resolve, reject) => http.request({ host: '127.0.0.1', port, method, path: p, headers: { host: 'brain.example.com', ...headers } }, r => { let text = ''; r.on('data', c => text += c); r.on('end', () => resolve({ status: r.statusCode, text, cache: r.headers['cache-control'] })); }).on('error', reject).end(body));
   const status = async (...a) => (await ask(...a)).status, as = email => ({ 'cf-ray': '1', 'cf-access-jwt-assertion': token({ email }) }), guest = as('guest@example.com'), me = as('me@example.com');
   for (const p of ['/', '/app.js', '/api/state']) assert.equal(await status(p), 403, p);
   // 터널로 들어와 이 PC의 주소인 척해도 막는다
@@ -55,6 +55,15 @@ test('외부 주소는 로그인해야 열리고 손님은 공개할 것만 본�
   assert.ok(!/SECRET|비밀/.test(seen.text), seen.text);
   assert.deepEqual([v.guest, v.knowledge.data.notes.map(n => n.id).sort(), v.knowledge.data.projects.map(p => p.id), v.devlog.data.tech.map(x => [x.name, x.uses.length, x.notes])], [true, ['doc', 'mine'], ['p1'], [['T', 1, ['mine']]]]);
   assert.deepEqual(await Promise.all(['/', '/api/note/mine', '/api/note/doc', '/api/note/SECRET-work', '/api/note/SECRET-blank', '/api/note/SECRET-doc', '/api/note/yt-SECRET', '/cover/p', '/portfolio/'].map(p => status(p, guest))), [200, 200, 200, 404, 404, 404, 404, 404, 404]);
+
+  // 포트폴리오만 공개하면 그 폴더만 열리고 나머지는 그대로 막힌다
+  const shown = createApp({ sources, portfolio: 'public', port: 18132, gate: accessGate({ ...access, open: ['portfolio'] }, { request }) });
+  await new Promise(r => shown.listen(18132, '127.0.0.1', r)); t.after(() => shown.close());
+  const anyone = (p, more = {}) => status(p, { port: 18132, 'cf-ray': '1', ...more });
+  assert.deepEqual(await Promise.all(['/portfolio', '/portfolio/', '/portfolio/icon.svg'].map(p => anyone(p))), [302, 200, 200]);
+  for (const p of ['/', '/app.js', '/api/state', '/api/note/mine', '/cover/p', '/portfolios/', '/%70ortfolio/', '/portfolio/../api/state', '/portfolio/../../server.mjs', '/portfolio/..%2f..%2fconfig.local.json', '/portfolio/..%5c..%5cpackage.json', '/portfolio/%2e%2e/%2e%2e/docs/ui.md']) assert.ok([403, 404].includes(await anyone(p)), p);
+  assert.deepEqual([await anyone('/portfolio/%ff'), await anyone('/portfolio/', { method: 'POST' }), await anyone('/portfolio/', { host: 'localhost:18132' })], [400, 403, 403]);
+  assert.throws(() => accessGate({ ...access, open: ['api'] }), /open/);
 
   const post = { method: 'POST', body: '{}', origin: 'https://brain.example.com' };
   assert.deepEqual([await status('/api/do/youtube/hide', { ...post, ...guest }), await status('/api/refresh/studio', { ...post, ...guest }), await status('/api/do/youtube/hide', { ...post, ...me }), await status('/api/do/youtube/hide', { ...post, ...me, origin: 'https://evil.example' })], [403, 403, 200, 403]);

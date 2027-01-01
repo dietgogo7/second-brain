@@ -13,6 +13,16 @@
 
 `config.local.json`에 적은 저장소는 영역과 상관없이 손님에게 보내지 않는다. 기준은 `src/guest.mjs`에 있다. 영역은 사람이 적은 값이므로, 손님을 초대하기 전에 `개인`으로 적힌 글에 회사 내용이 없는지 훑어본다.
 
+## 로그인 없이 여는 곳
+
+지금은 포트폴리오(`/portfolio/`)만 열 수 있다. 앱 본체, API, 지식은 열 수 없다. 앱과 Cloudflare 양쪽에서 열어야 하며, 한쪽만 열면 계속 막힌다.
+
+1. `config.local.json`의 `access`에 `"open": ["portfolio"]`를 더하고 앱을 다시 켠다.
+2. Zero Trust > Access controls > Applications에서 앱을 하나 더 만든다. 주소는 `brain.내도메인`, 경로는 `portfolio`, 정책은 Action `Bypass`, 대상은 `Everyone`. 원래 있던 앱은 고치지 않는다.
+3. 로그인하지 않은 브라우저에서 `/portfolio/`는 열리고 `/`와 `/api/state`는 로그인 화면으로 가는지 확인한다.
+
+닫으려면 `open`을 지우고 앱을 다시 켠 뒤, 2번에서 만든 앱을 지운다. 포트폴리오 폴더의 파일은 모두 공개되므로 공개하지 않을 파일은 그 폴더에 두지 않는다.
+
 ## 켜는 순서
 
 주소를 잇기 전에 로그인부터 만든다.
