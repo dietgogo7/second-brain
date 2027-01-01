@@ -13,6 +13,8 @@ function Stop-App {
     Stop-Process -Id $id -Confirm:$false
     Wait-Process -Id $id -Timeout 20 -ErrorAction SilentlyContinue
   }
+  # 앱이 꺼진 뒤에도 포트가 잠깐 남아 보일 수 있다
+  for ($i = 0; $i -lt 40 -and (Get-Listener); $i++) { Start-Sleep -Milliseconds 250 }
   if (Get-Listener) { throw '앱이 꺼지지 않았습니다.' }
 }
 if ($Remove) { Unregister-ScheduledTask -TaskName $Name -Confirm:$false; Stop-App; "'$Name' 자동 실행을 지우고 앱을 껐습니다."; return }
