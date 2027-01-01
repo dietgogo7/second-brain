@@ -68,6 +68,9 @@ export const rows = (items, on, two = false) => `<ul class="rows${two ? ' two' :
 export const tag = (text, to) => to ? `<a class="tag" href="${go(to)}">${esc(text)}</a>` : `<span class="tag">${esc(text)}</span>`;
 // 기술은 늘 아이콘과 함께 보인다. 아이콘은 logos.js에 적는다
 export const logo = name => { const [color, box, body] = Object.hasOwn(LOGOS, name) ? LOGOS[name] : PLAIN; return `<svg class="logo${color ? '' : ' line'}" viewBox="${box}" aria-hidden="true"${color ? ` fill="${color}"` : ''}>${body}</svg>`; };
+export const techTag = (name, to, on = false) => `<a class="tag tech" href="${go(to)}"${current(on)}>${logo(name)}${esc(name)}</a>`;
+// 이름을 적을 자리가 없을 때 쓰는 아이콘 줄. 이름은 마우스를 올리거나 화면 낭독기로 읽는다
+export const logoRow = (names, to) => `<div class="logos">${names.map(x => `<a class="chip sm" href="${go(to(x))}" aria-label="${esc(x)}" title="${esc(x)}">${logo(x)}</a>`).join('')}</div>`;
 // 시간 길이와 YouTube 영상 한 줄
 export const length = s => s == null ? '' : s < 3600 ? `${Math.max(1, Math.round(s / 60))}분` : `${Math.floor(s / 3600)}시간 ${Math.round(s % 3600 / 60)}분`;
 export const watchUrl = (id, from) => `https://www.youtube.com/watch?v=${esc(id)}${from ? `&t=${from}s` : ''}`;

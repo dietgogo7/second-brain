@@ -70,6 +70,15 @@ function render(moved = false) {
   loadText();
 }
 
+// 고른 내용이 화면 밖에 있으면 그 자리로 옮긴다
+function land() {
+  const el = $main.querySelector('[data-land]');
+  if (!el) return false;
+  const { top, bottom } = el.getBoundingClientRect();
+  if (top > innerHeight * .6 || bottom < innerHeight * .3) el.scrollIntoView({ block: 'start' });
+  return true;
+}
+
 function route() {
   const before = store.view, old = store.arg;
   parse();
@@ -77,7 +86,7 @@ function route() {
   if (before !== store.view || old !== store.arg) { store.picks.clear(); store.sure = ''; store.editing = ''; }
   if (store.view === 'know' && filter(store.arg)) { const next = 'know' + (store.arg ? '/' + encodeURIComponent(store.arg) : ''); if (next !== store.listRoute) for (const key of Object.keys(scrolls)) if (key.startsWith(next + '/') || key === 'shelf/' + next) delete scrolls[key]; store.listRoute = next; }
   render(true);
-  if (before !== store.view) { scrollTo(0, 0); $main.focus({ preventScroll: true }); } else if (small.matches) scrollTo(0, 0);
+  if (before !== store.view) { scrollTo(0, 0); $main.focus({ preventScroll: true }); } else if (!land()) { if (small.matches) scrollTo(0, 0); }
 }
 
 // 글을 열면 본문을 읽어 온다. 한 번 읽은 글은 원본이 바뀔 때까지 다시 읽지 않는다
@@ -120,10 +129,11 @@ async function send(to, value) {
   return body;
 }
 async function change(to, value, done) {
-  if (!await send(to, value)) return;
+  if (!await send(to, value)) return false;
   $main.querySelector('[data-draft]')?.removeAttribute('data-draft');
   store.picks.clear(); stamp = ''; document.activeElement?.blur?.();
   await load(); if (done) toast(done);
+  return true;
 }
 const redraw = () => { const y = scrollY; render(); scrollTo(0, y); };
 const chosen = button => button.dataset.ids?.split(' ') ?? [...store.picks];
@@ -186,7 +196,10 @@ $main.addEventListener('submit', e => {
   if (!form) return;
   e.preventDefault();
   const v = { ...Object.fromEntries(new FormData(form)), id: form.dataset.id ?? '' };
-  store.editing = ''; change('devlog/save', v, '경험을 저장했습니다.');
+  store.editing = '';
+  // 새로 적은 경험은 적기 시작한 기술로 돌아가서 보여 준다
+  const about = store.arg.startsWith('new-') ? store.arg.slice(4) : null;
+  change('devlog/save', v, '경험을 저장했습니다.').then(ok => { if (ok && about !== null) location.hash = go('log' + (about ? '/t-' + encodeURIComponent(about) : '')); });
 });
 $main.addEventListener('input', e => { if (e.target.dataset.memo) saveMemo(e.target); });
 parse(); load();

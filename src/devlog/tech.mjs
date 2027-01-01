@@ -46,6 +46,8 @@ const TECH = [
   ['코드 서명', '테스트와 보안', /코드 서명/, /(?!)/],
   ['시큐어 코딩 점검', '테스트와 보안', /Opengrep|Gitleaks|시큐어코딩/i, /(?!)/],
   ['암호화', '테스트와 보안', /AES-256|DPAPI|SQLCipher|암호화/, /(?!)/],
+  ['구글 로그인', '테스트와 보안', /(Google|구글) 로그인|OAuth/i, /(?!)/],
+  ['Cloudflare', '배포와 운영', /Cloudflare/i, /(^|\s)wrangler(\s|$)/],
   ['Docker', '배포와 운영', /Docker/i, /(?!)/],
   ['IIS', '배포와 운영', /\bIIS\b/, /(?!)/],
   ['Hangfire', '배포와 운영', /Hangfire/i, /(?!)/],

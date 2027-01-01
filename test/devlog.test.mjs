@@ -1,6 +1,8 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { buildDevlog, devlogSource, entryFrom } from '../src/devlog/devlog.mjs';
+import { order } from '../src/devlog/tech.mjs';
+import { LOGOS } from '../public/logos.js';
 import { mkdtempSync, rmSync } from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
@@ -31,4 +33,8 @@ test('경험을 적고 고치고 지우며, 빠진 값은 이유를 알려 준�
   s.act.remove({ id }); assert.equal(s.view().data.entries.length, 0);
   assert.throws(() => s.act.remove({ id }), e => e.status === 400);
   for (const bad of [{}, { title: 'a', begun: '어제' }, { title: 'a', begun: '2020-02', ended: '2020-01' }]) assert.throws(() => entryFrom(bad), e => e.status === 400);
+});
+
+test('찾는 기술에는 모두 아이콘이 있다', () => {
+  assert.deepEqual([...order.keys()].filter(name => !Object.hasOwn(LOGOS, name)), []);
 });

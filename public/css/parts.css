@@ -70,13 +70,20 @@
 .tags { display: flex; flex-wrap: wrap; gap: var(--sp-2); }
 .tag { padding: .125rem var(--sp-3); border-radius: var(--r-full); background: var(--soft); font-size: var(--text-s); white-space: nowrap; }
 a.tag:hover { background: var(--line); }
+.tag.tech { display: inline-flex; align-items: center; gap: var(--sp-2); min-height: var(--control-s); }
+.tag.tech .logo { width: 1.125rem; height: 1.125rem; }
+.tag.tech[aria-current] { background: var(--line); font-weight: 700; }
 
-/* 기술 아이콘: 기본, 큰(big) */
+/* 기술 아이콘: 기본, 큰(big), 작은(sm) */
 .logo { width: 1.75rem; height: 1.75rem; flex: none; }
 .logo.line { fill: none; stroke: currentColor; stroke-width: 1.75; stroke-linecap: round; stroke-linejoin: round; color: var(--ink-2); }
 .chip { display: grid; place-items: center; width: 3.5rem; height: 3.5rem; flex: none; border-radius: var(--r-inner); background: var(--soft); }
+a.chip:hover { background: var(--line); }
 .chip.big { width: 4.5rem; height: 4.5rem; }
 .chip.big .logo { width: 2.5rem; height: 2.5rem; }
+.chip.sm { width: var(--control-s); height: var(--control-s); }
+.chip.sm .logo { width: 1.25rem; height: 1.25rem; }
+.logos { display: flex; flex-wrap: wrap; gap: var(--sp-1); }
 .sources { display: flex; flex-wrap: wrap; justify-content: flex-end; gap: var(--sp-1) var(--sp-6); }
 
 /* 상태: 비어 있음, 읽는 중, 문제 */
