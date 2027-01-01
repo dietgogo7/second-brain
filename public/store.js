@@ -23,7 +23,7 @@ export const decisions = () => projects().flatMap(p => p.decisions);
 export const work = () => projects().flatMap(p => [...p.decisions, ...p.next]);
 export const tube = () => store.state.youtube.data;
 export const saved = () => tube()?.saved ?? [];
-export const feeds = ['knowledge', 'docs', 'studio', 'youtube', 'videos', 'devlog'];
+export const feeds = ['knowledge', 'docs', 'studio', 'youtube', 'videos', 'devlog', 'backup'];
 // 개념이 많이 겹치고 날짜가 가까운 것부터
 export const near = (n, kind, count = 4) => notes().filter(m => m !== n && !m.card && kindOf(m) === kind)
   .map(m => ({ m, same: m.concepts.filter(c => n.concepts.includes(c)).length, gap: Math.abs(new Date(m.date) - new Date(n.date)) })).filter(x => x.same)

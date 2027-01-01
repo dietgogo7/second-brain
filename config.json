@@ -20,7 +20,8 @@
     { "id": "second-brain", "name": "세컨 브레인", "dir": "." }
   ],
   "youtube": {
-    "folders": ["data/inbox", "~/Downloads"]
+    "folders": ["data/inbox", "~/Downloads"],
+    "summarizeFrom": "2027-01-01"
   },
   "projects": [
     { "id": "cleanup", "name": "CLEANUP", "line": "낡은 청소 차를 타고 시간 얼룩을 닦는 청소 게임", "cover": "docs/design/media/screenshots/gyeongbokgung_expansion_pond.webp", "topics": ["게임", "3D 그래픽"] },

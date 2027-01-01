@@ -69,8 +69,9 @@ export function checked(raw, v, watched = false) {
 const ID = /^[\w-]{11}$/;
 export const videoIds = ids => { const ok = Array.isArray(ids) && ids.length > 0 && ids.length <= 500 && ids.every(i => typeof i === 'string' && ID.test(i)); if (!ok) throw Object.assign(new Error('영상을 골라 주세요.'), { status: 400 }); return [...new Set(ids)]; };
 
+// from을 주면 그 뒤에 재생목록에 담은 영상을 저절로 차례에 넣는다. src/clock.mjs가 1분마다 keep을 부른다.
 // watch가 있으면 영상을 직접 보고, 없으면 ask로 영상 설명만 읽는다
-export function summarySource({ file, ask, watch, pause = 1500 }) {
+export function summarySource({ file, ask, watch, from = null, pause = 1500 }) {
   let now = null, running = null, error = null, later = null;
   const open = fn => { const h = openHistory(file); try { return fn(h); } finally { h.close(); } };
   async function one(v) {
@@ -98,6 +99,7 @@ export function summarySource({ file, ask, watch, pause = 1500 }) {
   })().catch(e => { error = '요약을 이어 가지 못했습니다. ' + e.message; }).finally(() => { now = null; running = null; });
   return {
     refresh: run,
+    keep() { if (from && open(h => h.askNew(from))) run(); },
     page: id => open(h => h.sumOf(id)),
     act: {
       sum({ ids }) { ids = videoIds(ids); open(h => h.askSum(ids)); run(); },
@@ -106,7 +108,7 @@ export function summarySource({ file, ask, watch, pause = 1500 }) {
       memo({ id, text: memo }) { [id] = videoIds([id]); if (typeof memo !== 'string' || memo.length > 20_000) throw Object.assign(new Error('메모가 너무 깁니다.'), { status: 400 }); open(h => h.memo(id, memo)); },
     },
     view() {
-      try { const { at, notes, jobs } = open(h => h.sums()); if (jobs[now]) jobs[now].state = 'busy'; return { data: { at, notes, jobs, watches: !!watch }, busy: !!running, error, ready: true }; }
+      try { const { at, notes, jobs } = open(h => h.sums()); if (jobs[now]) jobs[now].state = 'busy'; return { data: { at, notes, jobs, watches: !!watch }, busy: !!running, error, ready: true, auto: !!from }; }
       catch (e) { return { data: null, busy: false, error: '영상 요약을 읽지 못했습니다. ' + e.message, ready: true }; }
     },
   };

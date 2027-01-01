@@ -14,6 +14,7 @@ import { labSource } from './src/lab.mjs';
 import { combine } from './src/knowledge.mjs';
 import { readNotion, readPage } from './src/notion.mjs';
 import { source } from './src/source.mjs';
+import { backup } from './src/backup.mjs';
 import { startClock } from './src/clock.mjs';
 import { codexAsk } from './src/codex.mjs';
 import { geminiWatch } from './src/gemini.mjs';
@@ -33,7 +34,7 @@ export function defaultSources() {
   const token = process.env.NOTION_TOKEN?.trim(), data = name => path.join(root, 'data', name);
   const youtube = youtubeConfig(config, root), told = {}, gemini = process.env.GEMINI_API_KEY?.trim();
   const notify = text => { if (text && text !== told.notice) console.log(text); told.notice = text; };
-  const videos = summarySource({ file: youtube.file, ask: codexAsk({ ...config.codex, notify }), watch: gemini && geminiWatch({ key: gemini, notify }) });
+  const videos = summarySource({ file: youtube.file, ask: codexAsk({ ...config.codex, notify }), watch: gemini && geminiWatch({ key: gemini, notify }), from: gemini ? config.youtube.summarizeFrom : null });
   const knowledge = source({ file: data('knowledge.json'), maxAge: 60 * minute, ready: () => !!token, read: () => readNotion(config.notion, token) });
   const docs = source({ file: data('docs.json'), maxAge: 10 * minute, read: async () => { const late = await pullDocs(config.docs, root); return { ...readDocs(config.docs, root), late }; } });
   const repos = source({ file: data('devlog.json'), maxAge: 60 * minute, read: () => readRepos(config.repos, root) });
@@ -44,6 +45,7 @@ export function defaultSources() {
     youtube: youtubeSource(youtube),
     ai: aiSource(path.join(root, 'content/ai.json')),
     lab: labSource(data('lab')),
+    backup: source({ file: data('backup.json'), maxAge: 24 * 60 * minute, ready: () => !!config.backup, read: () => backup({ dir: config.backup.dir, history: youtube.file, entries: data('devlog.db') }) }),
   };
 }
 

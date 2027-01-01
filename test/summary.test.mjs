@@ -83,3 +83,19 @@ test('한도를 다 썼을 때만 다음 계정을 쓰고, 먼저 알린다', as
   const other = codexAsk({ accounts: [{ name: '첫 계정', home: 'a' }, { name: '둘째 계정', home: 'b' }], run: async (p, s, home) => { used.push(home); return { ok: false, log }; } });
   await assert.rejects(other('', {}), e => e.stop && /로그인/.test(e.message)); assert.deepEqual(used, ['a']);
 });
+
+test('정한 날 뒤에 담은 영상만 저절로 요약하고, 취소하거나 실패하거나 지운 영상은 다시 넣지 않는다', async t => {
+  const file = place(t), seen = [], make = from => summarySource({ file, pause: 0, from, watch: async v => { seen.push(v.id); if (v.id === C) throw Object.assign(new Error('열지 못했습니다.'), { final: true }); return { answer }; } });
+  const off = make(null); off.keep(); await done(off); assert.deepEqual([seen, off.view().auto], [[], false]);
+  const s = make('2026-12-02'), D = 'DDDDDDDDDDD', E = 'EEEEEEEEEEE';
+  s.keep(); await done(s); assert.deepEqual([seen, s.view().auto], [[B, C], true]);
+  s.keep(); await done(s); assert.equal(seen.length, 2);
+  // 새로 담았어도 영상 정보를 읽기 전에는 기다린다
+  const h = openHistory(file);
+  h.save('P', [A, B, C, D, E].map(video => ({ video, title: '', channel: '', at: video === A ? '2026-12-01T03:00:00Z' : '2026-12-05T03:00:00Z' })));
+  s.keep(); await done(s); assert.equal(seen.length, 2);
+  h.hide([E]); h.describe([D, E], [D, E].map(id => ({ id, title: '새 영상', channel: '', published: '', about: '', tags: '', category: '', seconds: 60 })));
+  s.keep(); await done(s); assert.deepEqual(seen, [B, C, D]);
+  h.close();
+  s.act.drop({ ids: [D] }); s.keep(); await done(s); assert.equal(seen.length, 3);
+});

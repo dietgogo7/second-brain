@@ -5,6 +5,7 @@
   "scripts": {
     "start": "node --disable-warning=ExperimentalWarning server.mjs",
     "youtube": "node --disable-warning=ExperimentalWarning scripts/youtube.mjs",
+    "restore": "node --disable-warning=ExperimentalWarning scripts/restore.mjs",
     "seed": "node scripts/seed.mjs",
     "test": "node --disable-warning=ExperimentalWarning --test \"test/*.test.mjs\""
   },

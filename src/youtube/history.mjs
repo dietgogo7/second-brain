@@ -67,6 +67,21 @@ export function openHistory(file) {
     unhide: ids => all(() => { for (const id of ids) q('DELETE FROM hidden WHERE video = ?').run(id); }),
     // 요약. 다시 요약하는 동안에는 전에 만든 것을 보여 주고, 메모는 어떤 경우에도 지우지 않는다
     askSum: ids => all(() => { const at = now(); for (const id of ids) q('INSERT INTO sums (video, asked, changed) SELECT id, ?, ? FROM videos WHERE id = ? AND id NOT IN (SELECT video FROM hidden) ON CONFLICT(video) DO UPDATE SET asked = coalesce(sums.asked, excluded.asked), problem = NULL, changed = excluded.changed').run(at, at, id); }),
+    // from 뒤에 처음 담은 영상 가운데 한 번도 차례에 넣지 않은 것만 넣는다. 취소했거나 실패한 것은 다시 넣지 않는다. 길이를 아직 모르면 다음에 넣는다
+    askNew: from => Number(q(`INSERT INTO sums (video, asked, changed) SELECT s.video, ?1, ?1 FROM (SELECT video, min(at) at FROM saved GROUP BY video) s JOIN videos v ON v.id = s.video
+      WHERE s.at >= ?2 AND v.checked IS NOT NULL AND v.gone = 0 AND s.video NOT IN (SELECT video FROM sums) AND s.video NOT IN (SELECT video FROM hidden)`).run(now(), from).changes),
+    // 원본이 따로 없는 기록. 백업과 되살리기에 쓴다
+    own: () => ({ sums: q("SELECT video, made, body, memo FROM sums WHERE body IS NOT NULL OR memo <> '' ORDER BY video").all(), hidden: q('SELECT video, at FROM hidden ORDER BY video').all() }),
+    putBack: ({ sums, hidden }) => all(() => {
+      let n = 0;
+      for (const s of sums) {
+        putVideo.run(s.video, '', '', '');
+        n += Number(q(`INSERT INTO sums (video, made, body, memo, changed) VALUES (?1, ?2, ?3, ?4, ?5) ON CONFLICT(video) DO UPDATE SET made = CASE WHEN body IS NULL THEN excluded.made ELSE made END, body = coalesce(body, excluded.body), memo = CASE WHEN memo = '' THEN excluded.memo ELSE memo END, changed = excluded.changed
+          WHERE (body IS NULL AND excluded.body IS NOT NULL) OR (memo = '' AND excluded.memo <> '')`).run(s.video, s.made, s.body, s.memo, now()).changes);
+      }
+      for (const h of hidden) { putVideo.run(h.video, '', '', ''); n += Number(q('INSERT OR IGNORE INTO hidden (video, at) VALUES (?, ?)').run(h.video, h.at).changes); }
+      return n;
+    }),
     nextToSum: () => q('SELECT v.id, v.title, v.channel, v.about, v.seconds, v.gone FROM sums s JOIN videos v ON v.id = s.video WHERE s.asked IS NOT NULL ORDER BY s.asked, s.video LIMIT 1').get(),
     // 기다리는 사이에 취소한 것은 만들었어도 넣지 않는다
     summed: (id, body) => { q('UPDATE sums SET asked = NULL, made = ?1, body = ?2, problem = NULL, changed = ?1 WHERE video = ?3 AND asked IS NOT NULL').run(now(), JSON.stringify(body), id); },

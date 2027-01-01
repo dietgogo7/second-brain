@@ -10,6 +10,7 @@ export function loadConfig(root) {
   config.youtube.playlists = [...config.youtube.playlists ?? [], ...mine.youtube?.playlists ?? []];
   config.repos = [...config.repos ?? [], ...mine.repos ?? []];
   config.codex = mine.codex ?? {};
+  config.backup = mine.backup ?? null;
   config.access = mine.access ?? null;
   // 이 PC에만 적은 저장소는 외부 손님에게 보내지 않는다
   config.hidden = { docs: (mine.docs ?? []).map(d => d.name), repos: (mine.repos ?? []).map(r => r.id) };

@@ -5,7 +5,7 @@ import { decisions, guest, knowledge, limit, project, store } from './store.js';
 
 export const esc = s => String(s ?? '').replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
 export const go = p => `#/${p}`;
-const FEEDS = { knowledge: 'Notion', docs: 'GitHub 사본', studio: '개발본부', youtube: '유튜브', devlog: '저장소' };
+const FEEDS = { knowledge: 'Notion', docs: 'GitHub 사본', studio: '개발본부', youtube: '유튜브', devlog: '저장소', backup: '백업' };
 export const day = d => `${+d.slice(5, 7)}월 ${+d.slice(8, 10)}일`;
 export const when = iso => new Date(iso).toLocaleString('ko-KR', { month: 'long', day: 'numeric', hour: '2-digit', minute: '2-digit', hourCycle: 'h23' });
 const web = u => /^https?:\/\//.test(u ?? '') ? esc(u) : '#/home';
