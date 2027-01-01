@@ -1,0 +1,63 @@
+/* Hallmark · v2.0.0 · shape: app shell, 알약 메뉴와 카드 판 · genre: modern-minimal · theme: custom (먹색, 파랑, 보라) · signature: 지식 지도와 배움 달력 */
+/* Hallmark · pre-emit critique: P5 H4 E4 S4 R4 V4 · weakest: S, 파랑은 지금 있는 메뉴, 대표 단추, 답할 일에만 쓴다 */
+/* 값은 이 파일에서만 정한다. 다른 CSS는 여기 이름만 쓴다 */
+@font-face { font-family: "Pretendard Variable"; src: url("../PretendardVariable.woff2") format("woff2"); font-weight: 45 920; font-display: swap; }
+:root {
+  color-scheme: dark;
+  --font: "Pretendard Variable", Pretendard, "Malgun Gothic", system-ui, sans-serif;
+
+  /* 글자 */
+  --text-s: .875rem;
+  --text-m: 1rem;
+  --text-l: 1.25rem;
+  --text-xl: 2rem;
+  --text-xxl: 3rem;
+
+  /* 간격, 4px 단위 */
+  --sp-1: .25rem;
+  --sp-2: .5rem;
+  --sp-3: .75rem;
+  --sp-4: 1rem;
+  --sp-5: 1.25rem;
+  --sp-6: 1.5rem;
+  --sp-8: 2rem;
+  --gutter: 1.75rem;
+
+  /* 크기 */
+  --bar: 5rem;
+  --control: 2.75rem;
+  --control-s: 2.25rem;
+  --r-card: 24px;
+  --r-inner: 14px;
+  --r-full: 999px;
+
+  /* 바탕과 글자색 */
+  --bg: oklch(17% 0.006 285);
+  --card: oklch(23% 0.007 285);
+  --soft: oklch(29% 0.009 285);
+  --line: oklch(37% 0.01 285);
+  --ink: oklch(97% 0.004 285);
+  --ink-2: oklch(76% 0.01 285);
+
+  /* 강조색: 파랑은 지금 위치와 대표 행동, 보라는 진행, 빨강은 문제. 바꿀 때는 아래 accent 셋과 달력 단계만 고친다 */
+  --accent: oklch(77% 0.125 248);
+  --accent-hover: oklch(72% 0.135 248);
+  --on-accent: oklch(20% 0.04 248);
+  --violet: oklch(72% 0.14 292);
+  --warn: oklch(70% 0.17 20);
+
+  /* 지식 영역 */
+  --ui: oklch(82% 0.12 160);
+  --ai: var(--violet);
+  --data: oklch(84% 0.12 78);
+  --ops: var(--warn);
+  --kb: oklch(96% 0.01 285);
+
+  /* 달력 단계 */
+  --heat-1: oklch(34% 0.04 248);
+  --heat-2: oklch(47% 0.075 248);
+  --heat-3: oklch(62% 0.105 248);
+}
+@media (max-width: 48rem) {
+  :root { --text-xl: 1.75rem; --text-xxl: 2.125rem; --r-card: 20px; --gutter: 1rem; }
+}

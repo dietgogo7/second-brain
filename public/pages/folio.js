@@ -1,0 +1,7 @@
+import { projects, store } from '../store.js';
+import { board, card, empty, esc, outLink, page } from '../ui.js';
+
+export default () => page({
+  title: '포트폴리오', text: '이 PC에 있는 초안입니다. 이 앱은 초안을 밖에 올리지 않습니다', side: store.state.portfolio ? outLink('초안 열기', '/portfolio/', { kind: 'main' }) : '',
+  body: projects().length ? board(projects().map(p => `<section class="card proj w4"><img src="/cover/${esc(p.id)}" alt=""><div><h3>${esc(p.name)}</h3><p class="sub">${esc(p.line)}</p></div></section>`).join('')) : card({ body: empty({ title: '보여 줄 프로젝트가 없습니다', text: '개발본부를 읽으면 프로젝트가 여기에 나타납니다.' }) }),
+});

@@ -1,0 +1,11 @@
+{
+  "name": "second-brain",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "start": "node server.mjs",
+    "seed": "node scripts/seed.mjs",
+    "test": "node --test \"test/*.test.mjs\""
+  },
+  "engines": { "node": ">=22" }
+}

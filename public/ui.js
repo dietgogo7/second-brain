@@ -1,0 +1,79 @@
+// 공통 부품. 화면은 이 함수들만 조합하고, 새 모양이 필요하면 여기와 css/parts.css에 먼저 만든다.
+// 글자를 받는 인자는 여기서 이스케이프한다. 이름이 body, side처럼 HTML을 받는 인자는 그대로 넣는다.
+import { decisions, knowledge, limit, project, store } from './store.js';
+
+export const esc = s => String(s ?? '').replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+export const go = p => `#/${p}`;
+export const day = d => `${+d.slice(5, 7)}월 ${+d.slice(8, 10)}일`;
+const when = iso => new Date(iso).toLocaleString('ko-KR', { month: 'long', day: 'numeric', hour: '2-digit', minute: '2-digit', hourCycle: 'h23' });
+const web = u => /^https?:\/\//.test(u ?? '') ? esc(u) : '#/home';
+const current = on => on ? ' aria-current="page"' : '';
+
+// 아이콘은 Lucide(ISC)의 선 모양이다
+const ICONS = {
+  search: '<circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/>',
+  refresh: '<path d="M3 12a9 9 0 0 1 9-9 9.75 9.75 0 0 1 6.74 2.74L21 8"/><path d="M21 3v5h-5"/><path d="M21 12a9 9 0 0 1-9 9 9.75 9.75 0 0 1-6.74-2.74L3 16"/><path d="M8 16H3v5"/>',
+  out: '<path d="M15 3h6v6"/><path d="M10 14 21 3"/><path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"/>',
+  back: '<path d="m15 18-6-6 6-6"/>',
+  copy: '<rect x="8" y="8" width="14" height="14" rx="2"/><path d="M4 16c-1.1 0-2-.9-2-2V4c0-1.1.9-2 2-2h10c1.1 0 2 .9 2 2"/>',
+  alert: '<path d="m21.73 18-8-14a2 2 0 0 0-3.48 0l-8 14A2 2 0 0 0 4 21h16a2 2 0 0 0 1.73-3"/><path d="M12 9v4"/><path d="M12 17h.01"/>',
+  link: '<path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"/><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"/>',
+};
+export const icon = name => `<svg class="icon" viewBox="0 0 24 24" aria-hidden="true">${ICONS[name]}</svg>`;
+
+// ── 틀 ──
+// 화면 하나. fill이면 넓은 화면에서 높이를 채우고 칸 안에서만 스크롤한다
+export const page = ({ title, text, side = '', tools = '', body, fill = false, big = false }) => ({
+  title: title.replace('\n', ' '),
+  html: `<div class="page${fill ? ' fill' : ''}"><header class="head${big ? ' big' : ''}"><div><h1>${esc(title)}</h1><p class="sub">${esc(text)}</p></div>${side}</header>${tools ? `<div class="tools">${tools}</div>` : ''}${body}</div>`,
+});
+export const board = body => `<div class="board">${body}</div>`;
+export const split = (main, side, isPicked) => `<div class="split${isPicked ? ' picked' : ''}">${main}${side}</div>`;
+export const duo = (list, detail, isPicked) => `<div class="duo${isPicked ? ' picked' : ''}">${list}${detail}</div>`;
+
+// ── 카드 ──
+// keep을 주면 화면이 바뀌어도 그 칸의 스크롤 자리를 기억한다
+export const card = ({ title = '', side = '', body, w = '', cls = '', keep = '' }) => `<section class="card ${w} ${cls}${keep ? ' scroll' : ''}"${keep ? ` data-keep="${esc(keep)}"` : ''}>${title || side ? `<div class="card-head"><h2>${esc(title)}</h2>${side}</div>` : ''}${body}</section>`;
+export const stat = ({ to, title, value, text, tone = '' }) => `<a class="card stat ${tone}" href="${go(to)}"><h2>${esc(title)}</h2><p><b>${esc(value)}</b><span class="sub">${esc(text)}</span></p></a>`;
+export const sub = t => `<span class="sub">${esc(t)}</span>`;
+
+// ── 단추와 탭 ──
+const face = (label, ic) => (ic ? icon(ic) : '') + esc(label);
+export const button = (label, { kind = '', ic = '', data = '', disabled = false } = {}) => `<button type="button" class="btn ${kind}" ${data}${disabled ? ' disabled' : ''}>${face(label, ic)}</button>`;
+export const link = (label, to, { kind = '', ic = '' } = {}) => `<a class="btn ${kind}" href="${go(to)}">${face(label, ic)}</a>`;
+export const outLink = (label, url, { kind = '' } = {}) => `<a class="btn ${kind}" href="${url.startsWith('/') ? esc(url) : web(url)}" target="_blank" rel="noopener">${face(label, 'out')}</a>`;
+export const tabs = (label, items, on) => `<nav class="tabs" aria-label="${esc(label)}">${items.map(({ to, name, key, count }) => `<a href="${go(to)}"${current(to === on)}>${key ? `<span class="key ${key}" aria-hidden="true"></span>` : ''}${esc(name)}${count ? `<b>${count}</b>` : ''}</a>`).join('')}</nav>`;
+export const choices = (label, name, items, on) => `<div class="seg" role="group" aria-label="${esc(label)}">${items.map(v => `<button type="button" data-${name}="${esc(v)}" aria-pressed="${v === on}">${esc(v)}</button>`).join('')}</div>`;
+
+// ── 목록 ──
+export const rows = (items, on, two = false) => `<ul class="rows${two ? ' two' : ''}">${items.map(({ to, title, meta }) => `<li><a href="${go(to)}"${current(on && to === on)}><span>${esc(title)}</span>${meta ? sub(meta) : ''}</a></li>`).join('')}</ul>`;
+export const noteRows = (list, none = '이어진 지식이 아직 없습니다.') => list.length ? rows(list.map(n => ({ to: 'know/' + n.id, title: n.title, meta: day(n.date) })), 'know/' + store.arg) : `<p class="sub">${esc(none)}</p>`;
+export const workRows = (list, { none = '기다리는 일이 없습니다.', named = true, on = '', two = false } = {}) => list.length ? rows(list.map(t => ({ to: 'todo/' + t.key, title: t.title, meta: named ? project(t.project).name : '' })), 'todo/' + on, two) : `<p class="sub">${esc(none)}</p>`;
+export const more = (key, total) => total > limit(key) ? button(`${total - limit(key)}건 더 보기`, { kind: 'sm', data: `data-more="${esc(key)}"` }) : '';
+
+// ── 상태 ──
+export const empty = ({ title, text, action = '' }) => `<div class="state"><h3>${esc(title)}</h3><p>${esc(text)}</p>${action}</div>`;
+export const problem = ({ title, text, action = '' }) => `<div class="state bad" role="alert">${icon('alert')}<h3>${esc(title)}</h3><p>${esc(text)}</p>${action}</div>`;
+// 값을 언제 읽었는지와 새로고침. 모든 화면의 머리 오른쪽에 둔다
+export function source(name) {
+  const s = store.state[name], label = name === 'knowledge' ? 'Notion' : '개발본부';
+  const at = s.data ? `${label} ${when(s.data.at)}${s.data.copy ? ' 사본' : ' 기준'}` : `${label}에서 아직 읽지 못했습니다`;
+  const act = s.ready ? button(s.busy ? '읽는 중' : '새로고침', { kind: 'quiet sm', ic: 'refresh', data: `data-refresh="${name}"`, disabled: s.busy }) : store.view === 'link' ? '' : link('Notion 연결하기', 'link', { kind: 'quiet sm', ic: 'link' });
+  return `<div class="source">${s.error ? `<span class="sub bad">${esc(s.error)}</span>` : ''}${sub(at)}${act}</div>`;
+}
+// 개발본부 값을 아직 못 읽었을 때 모든 화면이 같은 안내를 쓴다
+export function studioWaiting() {
+  const s = store.state.studio;
+  return s.error && !s.busy ? problem({ title: '개발본부를 읽지 못했습니다', text: s.error, action: button('다시 읽기', { ic: 'refresh', data: 'data-refresh="studio"' }) }) : empty({ title: '개발본부를 읽고 있습니다', text: '처음 읽을 때는 30초쯤 걸립니다. 다 읽으면 저절로 나타납니다.' });
+}
+
+// ── 프로젝트 ──
+export const counted = p => p.goal.total ? `${p.goal.unit} ${p.goal.total}개 중 ${p.goal.done}개` : '진행 기록 없음';
+export const progress = (name, done, total) => `<progress max="${total || 1}" value="${done}" aria-label="${esc(name)} 진행률"></progress>`;
+export const projectCard = (p, w) => `<a class="card proj ${w}" href="${go('dev/' + p.id)}"><img src="/cover/${esc(p.id)}" alt=""><div><div class="card-head"><h3>${esc(p.name)}</h3>${p.decisions.length ? sub(`답할 일 ${p.decisions.length}개`) : ''}</div>${progress(p.name, p.goal.done, p.goal.total)}<p class="sub">${esc(p.stage)}, ${esc(counted(p))}</p></div></a>`;
+
+// ── 공간마다 쓰는 탭 ──
+export const areaTabs = on => tabs('지식 영역', [{ to: 'know', name: '전체' }, ...knowledge().areas.map(a => ({ to: 'know/a-' + a.id, name: a.name, key: a.id }))], on);
+export const devTabs = (list, on) => tabs('개발본부 보기', [{ to: 'dev', name: '전체' }, { to: 'todo', name: '답할 일', count: decisions().length }, ...list.map(p => ({ to: 'dev/' + p.id, name: p.name }))], on);
+// 지도는 칸의 크기를 잰 다음 app.js가 그린다
+export const mapBox = () => '<div class="mapbox" data-map></div>';

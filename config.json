@@ -1,0 +1,15 @@
+{
+  "port": 8130,
+  "studio": "../../admin/dietgogo-studio",
+  "studioUrl": "http://localhost:8088",
+  "portfolio": "../portfolio/site",
+  "notion": {
+    "knowledge": "bf884084-6dc3-4e64-8b43-ff007aa6da09",
+    "projects": "222bf6b6-4b63-47ea-87b9-d04c5debf2d4"
+  },
+  "projects": [
+    { "id": "cleanup", "name": "CLEANUP", "line": "낡은 청소 차를 타고 시간 얼룩을 닦는 청소 게임", "cover": "docs/design/media/screenshots/gyeongbokgung_expansion_pond.webp", "topics": ["게임", "3D 그래픽"] },
+    { "id": "yomankeum", "name": "요만큼", "line": "오늘 할 수 있는 만큼만 하는 루틴 앱", "cover": "docs/design/media/cover.webp", "topics": ["움직임과 전환", "웹 화면"] },
+    { "id": "squadshift", "name": "스쿼드 시프트", "line": "병력을 배치해 웨이브를 막는 전략 게임", "cover": "docs/design/media/maps/01-hellforge.webp", "topics": ["게임", "이미지와 영상"] }
+  ]
+}

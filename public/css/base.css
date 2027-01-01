@@ -1,0 +1,20 @@
+/* Hallmark · v2.0.0 · 태그 기본값. 값은 tokens.css */
+*, *::before, *::after { box-sizing: border-box; }
+html, body { margin: 0; overflow-x: clip; }
+body { font: 400 var(--text-m)/1.6 var(--font); background: var(--bg); color: var(--ink); word-break: keep-all; overflow-wrap: anywhere; }
+h1, h2, h3, p, ul, ol, form { margin: 0; padding: 0; }
+ul { list-style: none; }
+h1 { font-size: var(--text-xl); font-weight: 600; line-height: 1.25; letter-spacing: -.03em; min-width: 0; overflow-wrap: break-word; white-space: pre-line; text-wrap: balance; }
+h2 { font-size: var(--text-m); font-weight: 600; line-height: 1.5; }
+h3 { font-size: var(--text-l); font-weight: 600; line-height: 1.45; letter-spacing: -.01em; }
+a { color: inherit; text-decoration: none; }
+button, input, textarea { font: inherit; color: inherit; }
+img, svg { display: block; }
+main:focus { outline: none; }
+:focus-visible { outline: 3px solid var(--ink); outline-offset: 2px; }
+.sub { color: var(--ink-2); font-size: var(--text-s); }
+.prose { max-width: 62ch; }
+code, kbd { font: inherit; font-size: var(--text-s); background: var(--soft); border-radius: 6px; padding: .125rem .375rem; }
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { transition-duration: .01ms !important; animation-duration: .01ms !important; }
+}

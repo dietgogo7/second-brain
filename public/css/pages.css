@@ -1,0 +1,55 @@
+/* Hallmark · v2.0.0 · 한 화면에서만 쓰는 모양. 두 화면이 쓰게 되면 parts.css로 옮긴다. 값은 tokens.css */
+
+/* 지식 지도 */
+.mapcard { padding-bottom: var(--sp-3); }
+.mapbox { position: relative; flex: 1 0 27.5rem; margin-inline: calc(var(--sp-3) * -1); }
+.fill .mapbox { flex: 1 1 24rem; min-height: 0; }
+.map { position: absolute; inset: 0; width: 100%; height: 100%; overflow: hidden; }
+.map line { stroke: var(--ink-2); stroke-opacity: .17; }
+.map line.on { stroke: var(--accent); stroke-opacity: .85; stroke-width: 2; }
+.map .p { fill: var(--card); stroke: var(--ink-2); }
+.map .me { stroke: var(--ink); stroke-width: 4; }
+.map text { pointer-events: none; fill: var(--ink); font-size: 25px; font-weight: 600; paint-order: stroke; stroke: var(--card); stroke-width: 6px; stroke-linejoin: round; }
+.map a:hover circle { stroke: var(--ink); stroke-width: 4; }
+.map .dim { opacity: .2; }
+.map .ui { fill: var(--ui); }
+.map .ai { fill: var(--ai); }
+.map .data { fill: var(--data); }
+.map .ops { fill: var(--ops); }
+.map .kb { fill: var(--kb); }
+
+/* 배움 달력 */
+.cal { line-height: 1.25; display: grid; grid-template-columns: 1.5rem repeat(8, minmax(0, 1fr)); gap: var(--sp-1); font-size: var(--text-s); align-items: center; color: var(--ink-2); }
+.cal i { height: 18px; border-radius: 6px; background: var(--soft); }
+.cal .l1 { background: var(--heat-1); }
+.cal .l2 { background: var(--heat-2); }
+.cal .l3 { background: var(--heat-3); }
+.cal .l4 { background: var(--accent); }
+.cal .no { background: transparent; }
+.cal span { white-space: nowrap; }
+
+/* 프로젝트 카드와 대표 그림 */
+.proj { padding: var(--sp-2); gap: var(--sp-3); }
+a.proj:hover { background: var(--soft); }
+.proj img { width: 100%; aspect-ratio: 16 / 8.4; object-fit: cover; border-radius: 16px; }
+.proj > div { padding: 0 var(--sp-3) var(--sp-3); display: grid; gap: var(--sp-2); }
+.cover { position: relative; min-height: 24rem; overflow: hidden; padding: var(--sp-4); justify-content: flex-end; align-items: flex-start; }
+.cover > img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+.cover > div { position: relative; display: grid; gap: var(--sp-2); background: var(--card); border-radius: 16px; padding: var(--sp-4) var(--sp-5); width: min(100%, 26rem); }
+
+/* AI 팀 */
+.team { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: var(--sp-4); }
+.team li { display: grid; justify-items: center; text-align: center; }
+.team img { height: 8.5rem; max-width: 100%; object-fit: contain; margin-bottom: var(--sp-2); }
+.team b { font-weight: 600; }
+
+/* 연결 안내 */
+.steps { padding-left: var(--sp-6); display: grid; gap: var(--sp-3); max-width: 62ch; }
+
+@media (max-width: 75rem) { .team { grid-template-columns: repeat(3, minmax(0, 1fr)); } .fill .mapbox { flex-basis: 32rem; } }
+@media (max-width: 48rem) {
+  .mapbox, .fill .mapbox { flex-basis: 24rem; }
+  .map text { font-size: 40px; }
+  .team img { height: 5rem; }
+  .cover { min-height: 20rem; padding: var(--sp-3); }
+}

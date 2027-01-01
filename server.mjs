@@ -1,0 +1,63 @@
+import { createServer } from 'node:http';
+import { readFile } from 'node:fs/promises';
+import { existsSync, readFileSync } from 'node:fs';
+import path from 'node:path';
+import { fileURLToPath } from 'node:url';
+import { buildKnowledge } from './src/knowledge.mjs';
+import { readNotion } from './src/notion.mjs';
+import { source } from './src/source.mjs';
+import { coverPaths, readStudio } from './src/studio.mjs';
+
+const root = fileURLToPath(new URL('./', import.meta.url)), config = JSON.parse(readFileSync(path.join(root, 'config.json'), 'utf8'));
+const envFile = path.join(root, '.env');
+if (existsSync(envFile)) process.loadEnvFile(envFile);
+const types = { '.html': 'text/html; charset=utf-8', '.css': 'text/css; charset=utf-8', '.js': 'text/javascript; charset=utf-8', '.webp': 'image/webp', '.png': 'image/png', '.jpg': 'image/jpeg', '.svg': 'image/svg+xml', '.woff2': 'font/woff2' };
+const minute = 60_000;
+
+export function defaultSources() {
+  const token = process.env.NOTION_TOKEN?.trim(), data = name => path.join(root, 'data', name);
+  return {
+    knowledge: source({ file: data('knowledge.json'), maxAge: 60 * minute, ready: () => !!token, read: async () => buildKnowledge(await readNotion(config.notion, token)) }),
+    studio: source({ file: data('studio.json'), maxAge: 10 * minute, read: () => readStudio(config, root) }),
+  };
+}
+
+export function createApp({ sources, covers = {}, portfolio, port = config.port }) {
+  const hosts = new Set([`127.0.0.1:${port}`, `localhost:${port}`]), pub = path.join(root, 'public');
+  return createServer(async (request, response) => {
+    const send = (status, body, type = 'application/json; charset=utf-8', extra = {}) => { response.writeHead(status, { 'Content-Type': type, 'X-Content-Type-Options': 'nosniff', 'Cache-Control': 'no-cache', ...extra }); response.end(request.method === 'HEAD' ? undefined : body); };
+    const json = (status, value) => send(status, JSON.stringify(value));
+    const file = async (base, name, headers) => {
+      const full = path.resolve(base, '.' + path.sep + name), type = types[path.extname(full).toLowerCase()];
+      if (!type || !full.startsWith(path.resolve(base) + path.sep)) return json(404, { error: '없는 주소입니다.' });
+      try { send(200, await readFile(full), type, headers); } catch { json(404, { error: '파일을 찾지 못했습니다.' }); }
+    };
+    try {
+      // 회사 지식 제목을 다루므로 이 PC의 브라우저에서 연 요청만 받는다
+      if (!hosts.has(request.headers.host)) return json(403, { error: '이 앱은 이 PC의 주소로만 열 수 있습니다.' });
+      const url = new URL(request.url, `http://${request.headers.host}`), name = decodeURIComponent(url.pathname);
+      if (request.method === 'POST') {
+        if (request.headers.origin !== url.origin) return json(403, { error: '이 앱 화면에서만 새로고침할 수 있습니다.' });
+        const target = name.startsWith('/api/refresh/') && Object.hasOwn(sources, name.slice(13)) ? sources[name.slice(13)] : null;
+        if (!target) return json(404, { error: '없는 주소입니다.' });
+        if (!target.view().ready) return json(409, { error: '먼저 Notion 연결 토큰을 넣어 주세요.' });
+        target.refresh();
+        return json(202, { ok: true });
+      }
+      if (!['GET', 'HEAD'].includes(request.method)) return json(405, { error: '쓸 수 없는 요청입니다.' });
+      if (name === '/api/state') return json(200, { knowledge: sources.knowledge.view(), studio: sources.studio.view(), studioUrl: config.studioUrl, portfolio: !!portfolio });
+      if (name.startsWith('/cover/')) { const cover = covers[name.slice(7)]; return cover ? file(path.dirname(cover), path.basename(cover)) : json(404, { error: '그림이 없습니다.' }); }
+      if (name.startsWith('/portfolio/') && portfolio) return file(portfolio, name.slice(11) || 'index.html');
+      return file(pub, name === '/' ? 'index.html' : name.slice(1), { 'Content-Security-Policy': "default-src 'self'; img-src 'self' data:; frame-ancestors 'none'; base-uri 'none'; form-action 'self'" });
+    } catch (e) { if (!response.headersSent) json(e instanceof URIError ? 400 : 500, { error: '요청을 처리하지 못했습니다.' }); if (!(e instanceof URIError)) console.error(e); }
+  });
+}
+
+if (process.argv[1] && path.resolve(process.argv[1]) === fileURLToPath(import.meta.url)) {
+  let covers = {};
+  try { covers = coverPaths(config, root); } catch (e) { console.error('프로젝트 그림 위치를 읽지 못했습니다.', e.message); }
+  const portfolio = path.resolve(root, config.portfolio), port = Number(process.env.PORT || config.port);
+  const app = createApp({ sources: defaultSources(), covers, portfolio: existsSync(portfolio) ? portfolio : null, port });
+  app.on('error', e => { console.error(e.code === 'EADDRINUSE' ? `${port} 포트를 이미 쓰고 있습니다. 앱이 켜져 있는지 확인하세요.` : e); process.exit(1); });
+  app.listen(port, '127.0.0.1', () => console.log(`세컨 브레인: http://localhost:${port}`));
+}

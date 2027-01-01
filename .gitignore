@@ -1,0 +1,7 @@
+# 비밀값
+.env
+# Notion에서 읽은 사본. 회사 지식 제목이 들어 있다
+data/
+# 시안에도 회사 지식 제목이 들어 있다
+mockups/
+node_modules/

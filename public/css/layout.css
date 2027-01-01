@@ -1,0 +1,72 @@
+/* Hallmark · v2.0.0 · 화면의 틀: 상단 바, 화면 머리, 본문 배치 세 가지. 값은 tokens.css */
+
+/* 상단 바 */
+.top { position: sticky; top: 0; z-index: 4; display: flex; align-items: center; gap: var(--sp-3); min-height: var(--bar); padding: var(--sp-3) var(--gutter); max-width: 1680px; margin-inline: auto; background: var(--bg); }
+.brand { font-size: var(--text-l); font-weight: 700; letter-spacing: -.03em; margin-right: var(--sp-3); white-space: nowrap; }
+.nav { display: flex; gap: var(--sp-1); }
+.nav a { display: inline-flex; align-items: center; gap: var(--sp-2); min-height: var(--control); padding-inline: var(--sp-5); border-radius: var(--r-full); font-weight: 500; white-space: nowrap; }
+.nav a:hover { background: var(--card); }
+.nav a[aria-current] { background: var(--accent); color: var(--on-accent); font-weight: 700; }
+.nav b { font-size: var(--text-s); font-weight: 700; font-variant-numeric: tabular-nums; }
+.top form { margin-left: auto; flex: 0 1 320px; min-width: 9rem; }
+
+/* 화면: 머리, 도구 줄, 본문 */
+.page { display: flex; flex-direction: column; gap: var(--sp-4); max-width: 1680px; margin-inline: auto; padding: var(--sp-2) var(--gutter) var(--sp-8); }
+.head { display: flex; align-items: flex-end; justify-content: space-between; gap: var(--sp-4) var(--sp-8); }
+.head > :first-child { min-width: 0; }
+.head h1 + .sub { margin-top: var(--sp-1); }
+.tools { display: flex; align-items: center; justify-content: space-between; gap: var(--sp-3); }
+.head.big { align-items: center; }
+.head.big > .stats { flex: 0 1 50rem; }
+.head.big h1 { font-size: var(--text-xxl); font-weight: 500; line-height: 1.2; }
+.head.big h1 + .sub { margin-top: var(--sp-2); font-size: var(--text-m); }
+
+/* 본문 1. 판: 열두 칸. 모아 보는 화면 */
+.board { display: grid; grid-template-columns: repeat(12, minmax(0, 1fr)); gap: var(--sp-4); }
+.board > * { grid-column: span 12; min-width: 0; }
+.board > .w3 { grid-column: span 3; }
+.board > .w4 { grid-column: span 4; }
+.board > .w6 { grid-column: span 6; }
+.board > .w8 { grid-column: span 8; }
+
+/* 본문 2. 지도와 옆 칸 / 본문 3. 목록과 내용 */
+.split, .duo { display: grid; gap: var(--sp-4); flex: 1; min-height: 0; }
+.split { grid-template-columns: minmax(0, 2fr) minmax(0, 1fr); }
+.duo { grid-template-columns: minmax(0, 1fr) minmax(0, 2fr); }
+.split > *, .duo > * { min-width: 0; min-height: 0; }
+.duo .back { display: none; }
+
+/* 넓은 화면에서는 화면 높이를 채우고 칸 안에서만 스크롤한다 */
+@media (min-width: 75.01rem) {
+  .page.fill { height: max(calc(100dvh - var(--bar)), 38rem); padding-bottom: var(--sp-6); }
+  .fill .split, .fill .duo { grid-template-rows: minmax(0, 1fr); }
+  .fill .scroll { overflow-y: auto; scrollbar-width: thin; scrollbar-color: var(--line) transparent; }
+}
+@media (max-width: 75rem) {
+  .board > .w3, .board > .w4 { grid-column: span 6; }
+  .board > .w8 { grid-column: span 12; }
+  .split { grid-template-columns: minmax(0, 1fr); }
+  .duo { grid-template-columns: minmax(0, 2fr) minmax(0, 3fr); align-items: start; }
+  .head.big { flex-direction: column; align-items: stretch; }
+  .head.big > .stats { flex: none; }
+}
+@media (max-width: 60rem) {
+  .top { flex-wrap: wrap; }
+  .nav { order: 3; flex: 1 0 100%; overflow-x: auto; scrollbar-width: none; margin-block: calc(var(--sp-1) * -1); padding-block: var(--sp-1); }
+  .brand { margin-right: 0; }
+  .top form { flex: 1 1 0; }
+  .head:not(.big), .tools { flex-wrap: wrap; }
+}
+@media (max-width: 48rem) {
+  .top { position: static; }
+  .top .search { min-width: 0; }
+  .top > .btn { padding-inline: var(--sp-3); }
+  .top > .btn span { display: none; }
+  .nav a { padding-inline: var(--sp-3); font-size: var(--text-s); }
+  .board { gap: var(--sp-3); }
+  .board > [class] { grid-column: span 12; }
+  .duo { grid-template-columns: minmax(0, 1fr); }
+  .duo.picked > :first-child { display: none; }
+  .duo .back { display: inline-flex; }
+  .split.picked > :last-child { order: -1; }
+}
