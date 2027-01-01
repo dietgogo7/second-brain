@@ -53,6 +53,7 @@
   --data: oklch(84% 0.12 78);
   --ops: var(--warn);
   --kb: oklch(96% 0.01 285);
+  --world: oklch(81% 0.125 338);
 
   /* 달력 단계 */
   --heat-1: oklch(34% 0.04 248);

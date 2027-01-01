@@ -93,7 +93,7 @@ export const progress = (name, done, total) => `<progress max="${total || 1}" va
 export const projectCard = (p, w) => `<a class="card proj ${w}" href="${go('dev/' + p.id)}"><img src="/cover/${esc(p.id)}" alt=""><div><div class="card-head"><h3>${esc(p.name)}</h3>${p.decisions.length ? sub(`답할 일 ${p.decisions.length}개`) : ''}</div>${progress(p.name, p.goal.done, p.goal.total)}<p class="sub">${esc(p.stage)}, ${esc(counted(p))}</p></div></a>`;
 
 // ── 공간마다 쓰는 탭 ──
-export const areaTabs = on => tabs('지식 영역', [{ to: 'know', name: '전체' }, ...knowledge().areas.map(a => ({ to: 'know/a-' + a.id, name: a.name, key: a.id }))], on);
+export const areaTabs = on => tabs('지식 영역', [{ to: 'know', name: '전체' }, ...knowledge().areas.filter(a => a.count).map(a => ({ to: 'know/a-' + a.id, name: a.name, key: a.id }))], on);
 export const devTabs = (list, on) => tabs('개발본부 보기', [{ to: 'dev', name: '전체' }, { to: 'todo', name: '답할 일', count: decisions().length }, ...list.map(p => ({ to: 'dev/' + p.id, name: p.name }))], on);
 // 지도는 칸의 크기를 잰 다음 app.js가 그린다
 export const mapBox = () => '<div class="mapbox" data-map></div>';

@@ -1,5 +1,5 @@
 // 지식 제목에서 개념을 찾아 분야로 묶는다. Notion의 '주제'가 여섯 개뿐이라 지도에 쓸 더 잘게 나눈 개념이 필요하다.
-export const domains = { ui: '화면과 그래픽', ai: 'AI와 에이전트', data: '데이터와 레거시', ops: '품질과 운영', kb: '지식과 기록' };
+export const domains = { ui: '화면과 그래픽', ai: 'AI와 에이전트', data: '데이터와 레거시', ops: '품질과 운영', kb: '지식과 기록', world: '세상과 사회' };
 
 const rules = [
   ['ui', '웹 화면', /화면|페이지|모달|그리드|헤더|입력칸|iframe/],
@@ -32,9 +32,10 @@ const rules = [
   ['kb', '결정과 기록', /결정|기록|회의록|이력/],
   ['kb', '문서와 지식', /지식|문서|매뉴얼|보고 자료|업무 보드|로드맵/],
 ];
-// 지금 개념에 맞지 않는 영상이 놓이는 자리. 제목으로는 고르지 않는다
+// 영상에서만 쓰는 개념. AI가 내용을 보고 고르며, 제목으로는 고르지 않는다. 어디에도 맞지 않으면 OTHER에 둔다
 export const OTHER = '그 밖의 배움';
-rules.push(['kb', OTHER, /(?!)/]);
+const never = /(?!)/;
+rules.push(['world', '경제와 산업', never], ['world', '국제 정세와 역사', never], ['world', '과학과 사회', never], ['kb', OTHER, never]);
 export const concepts = rules.map(([domain, name]) => ({ domain, name }));
 
 const at = name => concepts.findIndex(c => c.name === name);

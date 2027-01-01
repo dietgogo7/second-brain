@@ -32,18 +32,18 @@ export function scene({ nodes, edges, notes, scope = '전체', kind = '전체', 
       to: 'know/' + (note ? (note.video ? 'v-' + note.video : n.id) : n.kind === 'concept' ? 'c-' + encodeURIComponent(n.name) : 'p-' + n.id),
     };
   });
-  return { dots, edges, key, near };
+  return { dots, edges, key, near, area };
 }
 
-// 이름을 보일 순서. 멀리서는 큰 개념만, 다가갈수록 나머지 개념과 프로젝트, 글 제목까지 보인다
-export function labels({ dots, key, near }, k, small) {
+// 이름을 보일 순서. 고른 것과 고른 영역의 개념을 가장 먼저 둔다. 멀리서는 큰 개념만, 다가갈수록 나머지 개념과 프로젝트, 글 제목까지 보인다
+export function labels({ dots, key, near, area }, k, small) {
   const concepts = dots.filter(d => d.kind === 'concept').sort((a, b) => b.weight - a.weight), far = k < 1.5;
-  const first = key < 0 ? [] : [dots[key], ...dots.filter(d => near.has(d.i) && d.i !== key && d.kind !== 'note')];
+  const first = key < 0 ? concepts.filter(d => d.domain === area) : [dots[key], ...dots.filter(d => near.has(d.i) && d.i !== key && d.kind !== 'note')];
   const rest = key >= 0 && far ? [] : [...(far ? concepts.slice(0, small ? 10 : 18) : concepts), ...dots.filter(d => d.kind === 'project' && (!far || d.main))];
   return [...new Set([...first, ...rest, ...(k >= 2.8 ? dots.filter(d => d.kind === 'note' && !d.off) : [])])].filter(d => d.title);
 }
 
-const views = {}, tint = ['ink', 'ink-2', 'card', 'accent', 'ui', 'ai', 'data', 'ops', 'kb'];
+const views = {}, tint = ['ink', 'ink-2', 'card', 'accent', 'ui', 'ai', 'data', 'ops', 'kb', 'world'];
 const still = globalThis.matchMedia?.('(prefers-reduced-motion: reduce)');
 const cut = (s, n) => s.length > n ? s.slice(0, n).trimEnd() + '…' : s;
 

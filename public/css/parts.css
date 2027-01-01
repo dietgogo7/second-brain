@@ -30,6 +30,7 @@
 .key.data { background: var(--data); }
 .key.ops { background: var(--ops); }
 .key.kb { background: var(--kb); }
+.key.world { background: var(--world); }
 .tabs a[aria-current] .key { background: var(--bg); }
 .seg { display: inline-flex; flex: none; padding: var(--sp-1); border-radius: var(--r-full); background: var(--card); }
 .seg button { min-height: 1.75rem; padding: 0 var(--sp-4); border: 0; border-radius: var(--r-full); background: transparent; color: var(--ink-2); font-size: var(--text-s); font-weight: 500; cursor: pointer; }

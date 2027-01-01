@@ -30,6 +30,12 @@ test('배운 것, 정한 것, 본 것은 모양이 다르고 거른 것만 밝�
   assert.deepEqual(scene({ ...input, scope: '회사' }).dots.map(d => d.off), [false, false, false, true, true]);
 });
 
+test('고른 영역의 개념은 작아도 이름이 먼저 보인다', () => {
+  const nodes = [...Array.from({ length: 20 }, (_, i) => ({ kind: 'concept', domain: 'ui', name: '큰 ' + i, weight: 9 })), { kind: 'concept', domain: 'world', name: '경제와 산업', weight: 1 }].map(n => ({ ...n, x: 0, y: 0 }));
+  const names = area => labels(scene({ nodes, edges: [], notes: [], area }), 1, false).map(d => d.title);
+  assert.ok(!names('').includes('경제와 산업')); assert.equal(names('world')[0], '경제와 산업');
+});
+
 test('다가갈수록 글 제목까지 보인다', () => {
   const s = scene(input), names = k => labels(s, k, false).map(d => d.title);
   assert.deepEqual(names(1), ['MCP와 스킬', '앱']); assert.deepEqual(names(3), ['MCP와 스킬', '앱', '배움', '결정', '영상']);

@@ -29,6 +29,11 @@ test('설명에 없는 시작 시각은 지우고, 모양이 틀린 답은 받�
   assert.deepEqual([enough(about), enough('구독'), enough(null), enough('https://a.b/' + 'x'.repeat(400))], [true, false, false, false]);
 });
 
+test('세상 이야기를 다룬 영상은 제자리에 놓이고, 제목만으로는 그 개념을 달지 않는다', () => {
+  const k = combine({ notes: [{ id: 'n', title: '경제와 산업 이야기', date: '2026-01-01', topics: [], projects: [] }], projects: [] }, null, [{ id: 'yt-' + A, video: A, title: '임대료', date: '2026-01-02', topics: [], projects: [], concepts: ['경제와 산업'] }]);
+  assert.deepEqual(k.notes.map(n => n.domain), ['world', 'ui']); assert.equal(k.areas.find(a => a.id === 'world').count, 1);
+});
+
 test('고른 영상을 하나씩 요약해 지도에 올리고, 다시 요약해도 메모는 남는다', async t => {
   const file = place(t), asked = [], s = summarySource({ file, pause: 0, ask: async p => { asked.push(p); return answer; } });
   s.act.sum({ ids: [A, B] }); await done(s);
