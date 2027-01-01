@@ -12,6 +12,16 @@ npm test
 
 Node 22.13 이상이 필요하고 설치할 패키지는 없다.
 
+PC에 로그인할 때 저절로 켜지게 하려면 한 번 등록한다. 창 없이 돌고, 꺼지면 5분 안에 다시 켜진다.
+
+```
+pwsh scripts/startup.ps1           # 등록
+pwsh scripts/startup.ps1 -Restart  # 코드나 설정을 고친 뒤 다시 켠다
+pwsh scripts/startup.ps1 -Remove   # 해제하고 앱도 끈다
+```
+
+`Stop-ScheduledTask`로는 앱이 꺼지지 않으니 쓰지 않는다.
+
 ## Notion 연결
 
 1. Notion에서 내부 연결을 만들고 콘텐츠 읽기 권한만 켠다.

@@ -1,6 +1,6 @@
 # 외부에서 접속하기
 
-앱은 이 PC에서 돌고, Cloudflare Tunnel이 외부 주소를 앱에 잇는다. 로그인은 Cloudflare Access가 맡고, 앱은 로그인 토큰을 한 번 더 확인한다. PC가 꺼지면 외부에서도 열리지 않는다.
+앱은 이 PC에서 돌고, Cloudflare Tunnel이 외부 주소를 앱에 잇는다. 로그인은 Cloudflare Access가 맡고, 앱은 로그인 토큰을 한 번 더 확인한다. PC가 꺼지면 외부에서도 열리지 않는다. 앱은 Windows에 로그인해야 켜지므로, 먼저 `scripts/startup.ps1`로 자동 실행을 등록하고 PC를 다시 시작한 뒤에는 한 번 로그인한다.
 
 ## 누가 무엇을 보나
 
