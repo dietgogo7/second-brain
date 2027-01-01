@@ -11,6 +11,7 @@ import { combine } from './src/knowledge.mjs';
 import { readNotion, readPage } from './src/notion.mjs';
 import { source } from './src/source.mjs';
 import { codexAsk } from './src/codex.mjs';
+import { geminiWatch } from './src/gemini.mjs';
 import { coverPaths, readStudio } from './src/studio.mjs';
 import { youtubeConfig, youtubeSource } from './src/youtube/collect.mjs';
 import { summarySource } from './src/youtube/summary.mjs';
@@ -23,8 +24,9 @@ const minute = 60_000;
 
 export function defaultSources() {
   const token = process.env.NOTION_TOKEN?.trim(), data = name => path.join(root, 'data', name);
-  const youtube = youtubeConfig(config, root), told = {};
-  const videos = summarySource({ file: youtube.file, ask: codexAsk({ ...config.codex, notify: text => { told.notice = text; if (text) console.log(text); } }) });
+  const youtube = youtubeConfig(config, root), told = {}, gemini = process.env.GEMINI_API_KEY?.trim();
+  const notify = text => { if (text && text !== told.notice) console.log(text); told.notice = text; };
+  const videos = summarySource({ file: youtube.file, ask: codexAsk({ ...config.codex, notify }), watch: gemini && geminiWatch({ key: gemini, notify }) });
   const knowledge = source({ file: data('knowledge.json'), maxAge: 60 * minute, ready: () => !!token, read: () => readNotion(config.notion, token) });
   const docs = source({ file: data('docs.json'), maxAge: 10 * minute, read: async () => { const late = await pullDocs(config.docs, root); return { ...readDocs(config.docs, root), late }; } });
   const repos = source({ file: data('devlog.json'), maxAge: 60 * minute, read: () => readRepos(config.repos, root) });
@@ -63,7 +65,7 @@ export function createApp({ sources, pageOf = pageReader(), covers = {}, portfol
   const state = () => {
     const all = Object.fromEntries(Object.entries(sources).map(([id, s]) => [id, s.view()])), { knowledge: k, docs: d, videos: v } = all, seen = v?.data?.notes ?? [], mark = [k.data?.at, d.data?.at, JSON.stringify(seen)].join();
     if (made.mark !== mark) made = { mark, data: k.data || d.data || seen.length ? { at: k.data?.at ?? null, copy: k.data?.copy, ...combine(k.data, d.data, seen) } : null };
-    return { ...all, ...(v && { videos: { ...v, data: v.data && { at: v.data.at, jobs: v.data.jobs } } }), knowledge: { ...k, data: made.data }, docs: { ...d, data: d.data && { at: d.data.at, count: d.data.notes.filter(n => !n.card).length, cards: d.data.notes.filter(n => n.card).length, missing: d.data.missing, late: d.data.late ?? [] } } };
+    return { ...all, ...(v && { videos: { ...v, data: v.data && { at: v.data.at, jobs: v.data.jobs, watches: v.data.watches } } }), knowledge: { ...k, data: made.data }, docs: { ...d, data: d.data && { at: d.data.at, count: d.data.notes.filter(n => !n.card).length, cards: d.data.notes.filter(n => n.card).length, missing: d.data.missing, late: d.data.late ?? [] } } };
   };
   return createServer(async (request, response) => {
     const send = (status, body, type = 'application/json; charset=utf-8', extra = {}) => { response.writeHead(status, { 'Content-Type': type, 'X-Content-Type-Options': 'nosniff', 'Cache-Control': 'no-cache', ...extra }); response.end(request.method === 'HEAD' ? undefined : body); };

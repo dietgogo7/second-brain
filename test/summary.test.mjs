@@ -43,6 +43,13 @@ test('고른 영상을 하나씩 요약해 지도에 올리고, 다시 요약해
   for (const bad of [{}, { ids: [] }, { ids: ["x' OR 1"] }]) assert.throws(() => s.act.sum(bad), e => e.status === 400);
 });
 
+test('영상을 보는 AI가 있으면 설명이 짧아도 요약하고, 무엇으로 했는지 남긴다', async t => {
+  const file = place(t), said = [], s = summarySource({ file, pause: 0, ask: () => assert.fail(), watch: async (v, prompt) => { said.push(prompt); return { answer, spare: v.id === B }; } });
+  s.act.sum({ ids: [A, B] }); await done(s);
+  assert.deepEqual([s.page(A).from, s.page(A).spare, s.page(B).spare, s.page(B).claims.map(c => c.at), s.view().data.watches], ['video', undefined, true, ['1:40', '2:22'], true]);
+  assert.ok(said.every(p => p.includes(`오늘은 ${new Date().getFullYear()}년`) && !p.includes('영상 0')));
+});
+
 test('한도에 걸리면 멈추고, 이어서 하면 남은 영상부터 요약한다', async t => {
   const file = place(t); let blocked = true;
   const s = summarySource({ file, pause: 0, ask: async () => { if (blocked) throw Object.assign(new Error('한도를 다 썼습니다.'), { stop: true }); return answer; } });

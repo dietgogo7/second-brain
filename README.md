@@ -59,7 +59,8 @@ Node 22.13 이상이 필요하고 설치할 패키지는 없다.
 | `src/classify.mjs`, `src/layout.mjs` | 제목으로 개념을 나누고 지도의 자리를 정한다 |
 | `src/studio.mjs` | 본부의 `scripts/brief.mjs --json`을 읽는다 |
 | `src/youtube/` | 테이크아웃 파일을 읽어 `data/youtube.db`에 적재한다. 앱, `npm run youtube`, 예약 작업이 같은 코드를 쓴다 |
-| `src/youtube/summary.mjs`, `src/codex.mjs` | 고른 영상을 차례로 요약한다. Codex CLI를 부르고 계정을 고른다 |
+| `src/youtube/summary.mjs` | 고른 영상을 차례로 요약한다 |
+| `src/gemini.mjs`, `src/codex.mjs` | 영상을 직접 보는 Gemini와, 키가 없을 때 설명만 읽는 Codex CLI를 부른다 |
 | `src/devlog/` | 저장소와 소개 문서에서 기술과 이력을 찾고, 직접 적은 경험을 보관한다 |
 | `src/source.mjs` | 읽은 값을 `data/`에 보관하고 오래되면 뒤에서 새로 읽는다. 개발본부와 결정 문서는 10분, Notion은 1시간 |
 | `public/app.js` | 주소로 화면을 고르고 상단 바와 클릭을 맡는다 |

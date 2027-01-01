@@ -6,6 +6,8 @@ const lines = list => `<ul class="lines">${list.map(x => `<li>${esc(x)}</li>`).j
 const group = (title, body) => `<section class="group"><h3>${title}</h3>${body}</section>`;
 const secs = t => t.split(':').reduce((s, x) => s * 60 + Number(x), 0);
 const opened = n => 'know/' + n.id;
+// 무엇을 보고 요약했는지. 다 읽기 전에는 알 수 없다
+const basis = v => v && (v.from === 'video' ? 'AI가 영상을 보고 요약' : 'AI가 영상 설명으로 요약');
 export const concepts = n => n.concepts.map(c => tag(c, 'know/c-' + encodeURIComponent(c))).join('');
 
 // 지도에서 세모를 골랐을 때 옆 칸
@@ -31,9 +33,9 @@ function body(n) {
 export function summary(n) {
   const job = store.state.videos?.data?.jobs[n.video], ids = `data-ids="${esc(n.video)}"`;
   return card({ keep: 'note/' + n.id, cls: 'reader', body: `<div class="actions back">${link('지도로', store.listRoute, { kind: 'sm', ic: 'back' })}</div>
-    <div class="watched">${shot(n)}<div><div class="tags">${['유튜브', n.channel, day(n.date) + '에 담음', 'AI가 영상 설명으로 요약'].filter(Boolean).map(t => tag(t)).join('')}</div><h2>${esc(n.title)}</h2><div class="tags">${concepts(n)}</div></div></div>
+    <div class="watched">${shot(n)}<div><div class="tags">${['유튜브', n.channel, day(n.date) + '에 담음', basis(store.texts[n.id]?.video)].filter(Boolean).map(t => tag(t)).join('')}</div><h2>${esc(n.title)}</h2><div class="tags">${concepts(n)}</div></div></div>
     <div class="body">${body(n)}</div>
     <div class="actions">${outLink('영상 열기', watchUrl(n.video), { kind: 'main' })}${button(job && job.state !== 'failed' ? '다시 요약하는 중' : '다시 요약', { data: `data-sum="1" ${ids}`, disabled: !!job && job.state !== 'failed' })}${button('지도에서 빼기', { data: `data-unsum="1" ${ids}` })}</div>
-    ${job?.problem ? `<p class="sub bad">${esc(job.problem)}</p>` : ''}
+    ${store.texts[n.id]?.video?.spare ? '<p class="sub">Gemini가 혼잡해 예비 모델로 요약했습니다. 이름이나 용어가 틀릴 수 있으니, 한가할 때 다시 요약해 보세요.</p>' : ''}${job?.problem ? `<p class="sub bad">${esc(job.problem)}</p>` : ''}
     <div class="linked">${group('같은 개념의 배움', noteRows(near(n, '배운 것'), '아직 없습니다.'))}${group('같은 개념의 결정', noteRows(near(n, '정한 것'), '아직 없습니다.'))}</div>` });
 }

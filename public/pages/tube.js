@@ -32,9 +32,9 @@ function progress(v) {
 function summing(d) {
   const s = store.state.videos, waiting = Object.entries(jobs()).filter(([, j]) => j.state !== 'failed').map(([id]) => id), done = new Set(notes().filter(n => n.video).map(n => n.video));
   return card({ title: '지식 지도에 올린 영상', side: sub(`${count(done.size)}개`), body: `<p>영상을 체크하고 요약하기를 누르면, AI가 정리해서 지식 지도에 세모로 올립니다.</p>
-    ${waiting.length ? `<p class="sub" role="status">${s.busy ? `${count(waiting.length)}개 남았습니다. 한 개에 30초쯤 걸립니다.` : `${count(waiting.length)}개가 기다리고 있습니다.`}</p>` : ''}${s?.notice ? `<p class="sub">${esc(s.notice)}</p>` : ''}${s?.error ? `<p class="sub bad">${esc(s.error)}</p>` : ''}
+    ${waiting.length ? `<p class="sub" role="status">${s.busy ? `${count(waiting.length)}개 남았습니다. 한 개에 ${s.data.watches ? '1~2분' : '30초'}쯤 걸립니다.` : `${count(waiting.length)}개가 기다리고 있습니다.`}</p>` : ''}${s?.notice ? `<p class="sub">${esc(s.notice)}</p>` : ''}${s?.error ? `<p class="sub bad">${esc(s.error)}</p>` : ''}
     ${waiting.length ? `<div class="actions">${s.busy ? '' : button('이어서 요약하기', { kind: 'sm', data: 'data-refresh="videos"' })}${button('기다리는 요약 취소', { kind: 'sm', data: `data-unwait="${esc(waiting.join(' '))}"` })}</div>` : ''}
-    <p class="sub">제목과 설명이 Codex로 전송됩니다. 지금은 자막이 아니라 영상 설명으로 요약하므로, 설명이 짧은 영상은 요약하지 않습니다.</p>` });
+    <p class="sub">${s?.data?.watches ? 'Gemini가 공개된 영상을 직접 보고 요약합니다. 영상 주소만 보내고 메모는 보내지 않습니다.' : '제목과 설명이 Codex로 전송됩니다. 영상 설명만 읽으므로, 설명이 짧은 영상은 요약하지 않습니다.'}</p>` });
 }
 
 // 목록에서 지운 영상
